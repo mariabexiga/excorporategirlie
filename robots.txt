@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mariabexiga.com/sitemap.xml
+Sitemap: https://mariabexiga.github.io/excorporategirlie/sitemap.xml

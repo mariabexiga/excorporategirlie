@@ -8,7 +8,7 @@
 
 <meta property="og:title" content="Calculadora de Fundo de Emergência | Maria Bexiga">
 <meta property="og:description" content="Calcula em segundos quanto precisas de ter guardado para o teu fundo de emergência.">
-<meta property="og:image" content="images/og-image.jpg">
+<meta property="og:image" content="https://mariabexiga.github.io/excorporategirlie/images/og-image.jpg">
 <meta property="og:type" content="website">
 
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
@@ -1767,7 +1767,7 @@
 
   copyBtnEl.addEventListener('click', () => {
     const d = getResumoData();
-    const resumo = `O meu fundo de emergência (${d.meses} meses de despesas): ${formatEuro(d.alvo)}\nFalta poupar: ${formatEuro(d.falta)}\nTempo estimado: ${d.tempo}\n\nCalculado em mariabexiga.com/calculadora.html`;
+    const resumo = `O meu fundo de emergência (${d.meses} meses de despesas): ${formatEuro(d.alvo)}\nFalta poupar: ${formatEuro(d.falta)}\nTempo estimado: ${d.tempo}\n\nCalculado em mariabexiga.github.io/excorporategirlie/calculadora.html`;
     navigator.clipboard.writeText(resumo).then(() => {
       copyBtnEl.textContent = '✓ Copiado!';
       copyBtnEl.classList.add('copied');
@@ -1887,7 +1887,7 @@
     c.fillText('Diário de uma Ex-Corporate Girlie', W/2, H - 140);
     c.font = '400 24px Inter, sans-serif';
     c.fillStyle = 'rgba(245,222,208,0.8)';
-    c.fillText('Cria a tua em mariabexiga.com/calculadora.html', W/2, H - 95);
+    c.fillText('Cria a tua em mariabexiga.github.io/excorporategirlie/calculadora.html', W/2, H - 95);
 
     canvas.toBlob(async (blob) => {
       shareImageBtnEl.textContent = originalLabel;
@@ -1901,7 +1901,7 @@
           await navigator.share({
             files: [file],
             title: 'O meu fundo de emergência',
-            text: 'Calculado em mariabexiga.com/calculadora.html'
+            text: 'Calculado em mariabexiga.github.io/excorporategirlie/calculadora.html'
           });
           return;
         } catch(e){ /* utilizador cancelou ou não suportado — cai para download */ }
@@ -2079,7 +2079,7 @@
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9.5);
     doc.setTextColor(255, 255, 255);
-    doc.textWithLink('mariabexiga.com/calculadora.html', marginX, pageH - 26, { url: 'https://mariabexiga.com/calculadora.html' });
+    doc.textWithLink('mariabexiga.github.io/excorporategirlie/calculadora.html', marginX, pageH - 26, { url: 'https://mariabexiga.github.io/excorporategirlie/calculadora.html' });
 
     // redes sociais clicáveis
     const socialLinks = [
@@ -2175,7 +2175,7 @@
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
     doc.setTextColor(...inkSoft);
-    doc.text('mariabexiga.com/calculadora.html', pageW/2, 414, { align: 'center' });
+    doc.text('mariabexiga.github.io/excorporategirlie/calculadora.html', pageW/2, 414, { align: 'center' });
 
     doc.save('certificado-fundo-emergencia.pdf');
   });
@@ -2245,7 +2245,7 @@
       ['LinkedIn'],
       ['YouTube'],
       [],
-      ['mariabexiga.com/calculadora.html — ferramenta exclusiva para subscritores.']
+      ['mariabexiga.github.io/excorporategirlie/calculadora.html — ferramenta exclusiva para subscritores.']
     ]);
     wsNotas['!cols'] = [{ wch: 90 }];
 
@@ -2261,7 +2261,7 @@
       if (wsNotas[ref]) wsNotas[ref].l = { Target: url };
     });
     const siteRef = XLSX.utils.encode_cell({ r: 15, c: 0 });
-    if (wsNotas[siteRef]) wsNotas[siteRef].l = { Target: 'https://mariabexiga.com/calculadora.html' };
+    if (wsNotas[siteRef]) wsNotas[siteRef].l = { Target: 'https://mariabexiga.github.io/excorporategirlie/calculadora.html' };
 
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Fundo de Emergência');
@@ -2285,11 +2285,11 @@
       'VERSION:2.0',
       'PRODID:-//Maria Bexiga//Calculadora Fundo de Emergencia//PT',
       'BEGIN:VEVENT',
-      'UID:' + Date.now() + '@mariabexiga.com',
+      'UID:' + Date.now() + '@mariabexiga.github.io',
       'DTSTAMP:' + dataStr + 'T090000Z',
       'DTSTART;VALUE=DATE:' + dataStr,
       'SUMMARY:Rever o meu fundo de emergência',
-      'DESCRIPTION:As despesas mudam — vale a pena voltar à calculadora e atualizar os números. mariabexiga.com/calculadora.html',
+      'DESCRIPTION:As despesas mudam — vale a pena voltar à calculadora e atualizar os números. mariabexiga.github.io/excorporategirlie/calculadora.html',
       'END:VEVENT',
       'END:VCALENDAR'
     ].join('\r\n');
