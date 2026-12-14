@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mariabexiga.github.io/excorporategirlie/sitemap.xml

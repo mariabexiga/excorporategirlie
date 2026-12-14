@@ -1,0 +1,2396 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Fundo de Emergência | Maria Bexiga</title>
+<meta name="description" content="Calcula em segundos quanto precisas de ter guardado para o teu fundo de emergência, e quanto tempo falta para lá chegares. Ferramenta exclusiva para subscritores da newsletter sem fórmula, da Maria Bexiga.">
+
+<meta property="og:title" content="Calculadora de Fundo de Emergência | Maria Bexiga">
+<meta property="og:description" content="Calcula em segundos quanto precisas de ter guardado para o teu fundo de emergência.">
+<meta property="og:image" content="https://mariabexiga.github.io/excorporategirlie/images/og-image.jpg">
+<meta property="og:type" content="website">
+
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="shortcut icon" href="images/favicon.ico">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#EFE8DD">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+  :root{
+    --terracotta:#A3172F;
+    --terracotta-deep:#1E1A17;
+    --cream:#FBF7F1;
+    --cream-card:#FBF7F1;
+    --paper:#EFE8DD;
+    --ink:#1E1A17;
+    --ink-soft:#6B625A;
+    --gold:#8C7F73;
+    --good:#4a7c59;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background:#EFE8DD;
+    color:var(--ink);
+    font-family:'Schibsted Grotesk',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:48px 16px;
+  }
+
+  .card{
+    max-width:480px;
+    margin:0 auto;
+    background:var(--cream-card);
+    border-radius:22px;
+    overflow:hidden;
+    box-shadow:none;border:1px solid #E2D8CA;
+    padding:38px 32px 40px;
+  }
+
+  .back-link{
+    display:inline-block;
+    font-size:12.5px;
+    font-weight:500;
+    color:var(--ink-soft);
+    text-decoration:none;
+    margin-bottom:22px;
+  }
+  .back-link:hover{ color:var(--ink); }
+
+  .eyebrow{
+    text-align:center;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:2.5px;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin:0 0 10px;
+  }
+
+  h1{
+    font-family:'Schibsted Grotesk',sans-serif;
+    font-weight:800;
+    font-size:29px;
+    line-height:1.2;
+    text-align:center;
+    letter-spacing:-0.2px;
+    margin:0 0 12px;
+    color:var(--ink);
+  }
+
+  .intro{
+    text-align:center;
+    font-size:14.5px;
+    font-weight:400;
+    line-height:1.7;
+    color:var(--ink-soft);
+    margin:0 0 34px;
+  }
+
+  .field{
+    margin-bottom:22px;
+  }
+  .field label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink);
+    margin-bottom:8px;
+  }
+  .field .hint{
+    font-size:12px;
+    font-weight:400;
+    color:var(--ink-soft);
+    margin-top:6px;
+  }
+
+  .input-wrap{
+    position:relative;
+  }
+  .input-wrap span{
+    position:absolute;
+    left:16px;
+    top:50%;
+    transform:translateY(-50%);
+    color:var(--ink-soft);
+    font-weight:500;
+    font-size:15px;
+  }
+  input[inputmode="decimal"]{
+    width:100%;
+    padding:14px 16px 14px 34px;
+    font-family:'Schibsted Grotesk',sans-serif;
+    font-size:15px;
+    font-weight:500;
+    color:var(--ink);
+    background:var(--cream);
+    border:1.5px solid rgba(30,26,23,0.14);
+    border-radius:12px;
+    outline:none;
+    transition:border-color .2s ease;
+    -moz-appearance:textfield;
+  }
+  input[inputmode="decimal"]:focus{
+    border-color:var(--terracotta);
+  }
+  input[inputmode="decimal"]::-webkit-outer-spin-button,
+  input[inputmode="decimal"]::-webkit-inner-spin-button{
+    -webkit-appearance:none;
+    margin:0;
+  }
+
+  .expense-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .expense-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:var(--cream);
+    border:1.5px solid rgba(30,26,23,0.10);
+    border-radius:12px;
+    padding:10px 12px;
+    transition:border-color .2s ease;
+  }
+  .expense-item:focus-within{
+    border-color:var(--terracotta);
+  }
+  .expense-icon{
+    font-size:18px;
+    flex-shrink:0;
+  }
+  .expense-field{
+    flex:1;
+    min-width:0;
+  }
+  .expense-field label{
+    display:block;
+    font-size:10.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    margin-bottom:3px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .input-wrap.small{
+    position:relative;
+  }
+  .input-wrap.small span{
+    position:absolute;
+    left:0;
+    top:50%;
+    transform:translateY(-50%);
+    color:var(--ink-soft);
+    font-weight:500;
+    font-size:13px;
+  }
+  .input-wrap.small input{
+    width:100%;
+    padding:0 0 0 14px;
+    border:none;
+    background:transparent;
+    font-family:'Schibsted Grotesk',sans-serif;
+    font-size:14px;
+    font-weight:600;
+    color:var(--ink);
+    outline:none;
+  }
+
+  .expense-total{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--paper);
+    border-radius:12px;
+    padding:14px 16px;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink-soft);
+  }
+  .expense-total strong{
+    font-family:'Schibsted Grotesk',sans-serif;
+    font-size:19px;
+    font-weight:600;
+    color:var(--terracotta-deep);
+  }
+
+  .months-options{
+    display:flex;
+    gap:10px;
+  }
+  .month-btn{
+    flex:1;
+    padding:12px 8px;
+    text-align:center;
+    background:var(--cream);
+    border:1.5px solid rgba(30,26,23,0.14);
+    border-radius:12px;
+    font-size:14px;
+    font-weight:600;
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:all .2s ease;
+  }
+  .month-btn.active{
+    background:var(--terracotta);
+    border-color:var(--terracotta);
+    color:#fff;
+  }
+
+  .divider{
+    width:100%;
+    height:1px;
+    background:linear-gradient(to right, transparent, rgba(30,26,23,0.12), transparent);
+    margin:30px 0;
+  }
+
+  .quiz-toggle-link{
+    display:block;
+    width:100%;
+    text-align:center;
+    background:var(--cream);
+    border:1.5px dashed rgba(163,23,47,0.45);
+    color:var(--terracotta-deep);
+    font-family:'Schibsted Grotesk',sans-serif;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+    margin-top:14px;
+    padding:12px;
+    border-radius:12px;
+    transition:background .2s ease, border-color .2s ease;
+  }
+  .quiz-toggle-link:hover{
+    background:var(--paper);
+    border-color:var(--terracotta);
+  }
+
+  .quiz-box{
+    background:var(--cream);
+    border:1.5px solid rgba(30,26,23,0.10);
+    border-radius:14px;
+    padding:18px;
+    margin-top:12px;
+  }
+  .quiz-q{
+    margin-bottom:16px;
+  }
+  .quiz-q:last-of-type{ margin-bottom:8px; }
+  .quiz-q label{
+    display:block;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--ink);
+    margin-bottom:8px;
+  }
+  .quiz-options{
+    display:flex;
+    gap:8px;
+  }
+  .quiz-opt{
+    flex:1;
+    padding:10px 8px;
+    background:var(--cream-card);
+    border:1.5px solid rgba(30,26,23,0.12);
+    border-radius:10px;
+    font-family:'Schibsted Grotesk',sans-serif;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:all .2s ease;
+  }
+  .quiz-opt.selected{
+    background:var(--terracotta);
+    border-color:var(--terracotta);
+    color:#fff;
+  }
+  .quiz-result{
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--terracotta-deep);
+    text-align:center;
+    margin:10px 0 0;
+    min-height:16px;
+  }
+
+  .inflation-box{
+    background:var(--cream);
+    border:1.5px solid rgba(30,26,23,0.10);
+    border-radius:14px;
+    padding:16px 18px;
+  }
+  .inflation-header{
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+  }
+  .inflation-text{
+    flex:1;
+  }
+  .toggle{
+    flex-shrink:0;
+    width:44px;
+    height:26px;
+    background:rgba(30,26,23,0.18);
+    border:none;
+    border-radius:100px;
+    cursor:pointer;
+    position:relative;
+    padding:0;
+    transition:background .2s ease;
+    margin-top:2px;
+  }
+  .toggle[aria-checked="true"]{
+    background:var(--terracotta);
+  }
+  .toggle-knob{
+    position:absolute;
+    top:3px;
+    left:3px;
+    width:20px;
+    height:20px;
+    background:#fff;
+    border-radius:50%;
+    transition:transform .2s ease;
+    box-shadow:0 1px 3px rgba(0,0,0,0.2);
+  }
+  .toggle[aria-checked="true"] .toggle-knob{
+    transform:translateX(18px);
+  }
+  .inflation-badge{
+    display:inline-block;
+    margin-top:12px;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:0.5px;
+    color:var(--terracotta-deep);
+    background:var(--paper);
+    padding:5px 12px;
+    border-radius:100px;
+  }
+  .inflation-badge.off{
+    color:var(--ink-soft);
+    background:transparent;
+  }
+
+  .scenario-compare{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:8px;
+    margin-top:14px;
+  }
+  .scenario-card{
+    text-align:center;
+    background:var(--cream);
+    border:1.5px solid rgba(30,26,23,0.10);
+    border-radius:12px;
+    padding:12px 6px;
+    transition:all .25s ease;
+  }
+  .scenario-card.active{
+    background:var(--terracotta);
+    border-color:var(--terracotta);
+  }
+  .scenario-months{
+    font-size:10.5px;
+    font-weight:600;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:4px;
+  }
+  .scenario-card.active .scenario-months{
+    color:rgba(255,255,255,0.8);
+  }
+  .scenario-value{
+    font-family:'Schibsted Grotesk',sans-serif;
+    font-weight:800;
+    font-size:15px;
+    color:var(--ink);
+  }
+  .scenario-card.active .scenario-value{
+    color:#fff;
+  }
+
+  .result{
+    background:var(--paper);
+    border-radius:16px;
+    padding:30px 24px 26px;
+    text-align:center;
+    animation:fadeIn .5s ease;
+  }
+  @keyframes fadeIn{
+    from{ opacity:0; transform:translateY(6px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .ring-wrap{
+    position:relative;
+    width:168px;
+    height:168px;
+    margin:0 auto 20px;
+  }
+  .ring{
+    width:100%;
+    height:100%;
+    transform:rotate(-90deg);
+  }
+  .ring-bg{
+    fill:none;
+    stroke:rgba(163,23,47,0.14);
+    stroke-width:11;
+  }
+  .ring-progress{
+    fill:none;
+    stroke:var(--terracotta);
+    stroke-width:11;
+    stroke-linecap:round;
+    stroke-dasharray:439.8;
+    stroke-dashoffset:439.8;
+    transition:stroke-dashoffset .7s cubic-bezier(.4,0,.2,1), stroke .3s ease;
+  }
+  .ring-progress.complete{
+    stroke:var(--good);
+  }
+  .ring-center{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+  }
+  .ring-percent{
+    font-family:'Schibsted Grotesk',sans-serif;
+    font-weight:800;
+    font-size:30px;
+    color:var(--terracotta-deep);
+  }
+  .ring-percent.complete{
+    color:var(--good);
+  }
+  .ring-label{
+    font-size:10.5px;
+    font-weight:600;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+
+  .result .label{
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:8px;
+  }
+  .result .value{
+    font-family:'Schibsted Grotesk',sans-serif;
+    font-weight:800;
+    font-size:36px;
+    color:var(--terracotta-deep);
+    margin-bottom:4px;
+  }
+  .result .sub{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-bottom:20px;
+  }
+
+  .breakdown{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:18px;
+    padding-top:18px;
+    border-top:1px solid rgba(30,26,23,0.12);
+  }
+  .breakdown-item{
+    flex:1;
+  }
+  .breakdown-item .num{
+    font-size:19px;
+    font-weight:700;
+    color:var(--ink);
+  }
+  .breakdown-item .num.good{
+    color:var(--good);
+  }
+  .breakdown-item .txt{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+
+  .milestone{
+    margin-top:18px;
+    padding-top:18px;
+    border-top:1px solid rgba(30,26,23,0.12);
+    font-size:13.5px;
+    font-weight:500;
+    color:var(--ink);
+    line-height:1.6;
+  }
+
+  .certificado-btn{
+    display:block;
+    width:100%;
+    background:linear-gradient(135deg, #C9BBA9, #8C7F73);
+    color:#fff;
+    border:none;
+    font-family:'Schibsted Grotesk',sans-serif;
+    font-weight:700;
+    font-size:14px;
+    padding:15px 20px;
+    border-radius:100px;
+    cursor:pointer;
+    margin-top:16px;
+    transition:transform .2s ease, box-shadow .2s ease;
+    box-shadow:0 8px 20px -8px rgba(184,135,74,0.6);
+  }
+  .certificado-btn:hover{
+    transform:translateY(-1px);
+    box-shadow:0 10px 24px -8px rgba(184,135,74,0.7);
+  }
+
+  .stat-callout{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    background:rgba(184,135,74,0.12);
+    border:1.5px solid rgba(184,135,74,0.35);
+    border-radius:14px;
+    padding:14px 16px;
+    margin-top:16px;
+    text-align:left;
+  }
+  .stat-callout-icon{
+    font-size:20px;
+    flex-shrink:0;
+  }
+  .stat-callout-text{
+    font-size:12.5px;
+    line-height:1.6;
+    color:var(--ink-soft);
+  }
+  .stat-callout-text strong{
+    color:var(--terracotta-deep);
+  }
+  .stat-callout-source{
+    display:block;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    opacity:0.7;
+    margin-top:4px;
+  }
+
+  .subsidio-banner{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    background:rgba(74,124,89,0.12);
+    border:1.5px solid rgba(74,124,89,0.35);
+    border-radius:14px;
+    padding:14px 16px;
+    margin-top:16px;
+    text-align:left;
+  }
+  .subsidio-banner-icon{
+    font-size:20px;
+    flex-shrink:0;
+  }
+  .subsidio-banner-title{
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--good);
+    margin-bottom:3px;
+  }
+  .subsidio-banner-text{
+    font-size:12px;
+    line-height:1.55;
+    color:var(--ink-soft);
+  }
+
+  .chart-wrap{
+    background:var(--cream);
+    border-radius:16px;
+    padding:20px 18px 14px;
+    margin-top:16px;
+    text-align:left;
+  }
+  .chart-wrap .chart-title{
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:1.2px;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:12px;
+    text-align:center;
+  }
+
+  .next-steps{
+    background:var(--cream);
+    border-radius:16px;
+    padding:22px 22px 20px;
+    margin-top:16px;
+  }
+  .next-steps .chart-title{
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:1.2px;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:14px;
+    text-align:center;
+  }
+  .next-steps ol{
+    margin:0;
+    padding-left:20px;
+  }
+  .next-steps li{
+    font-size:13.5px;
+    line-height:1.65;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+  }
+  .next-steps li:last-child{ margin-bottom:0; }
+  .next-steps li::marker{
+    color:var(--terracotta);
+    font-weight:700;
+  }
+
+  .leap-module{
+    margin-top:16px;
+    border:1.5px dashed rgba(163,23,47,0.4);
+    border-radius:16px;
+    padding:18px 20px;
+  }
+  .leap-trigger{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    width:100%;
+    background:none;
+    border:none;
+    padding:0;
+    cursor:pointer;
+    text-align:left;
+  }
+  .leap-trigger-text{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    font-size:14px;
+    color:var(--ink);
+    line-height:1.5;
+  }
+  .leap-trigger-text strong{
+    color:var(--terracotta-deep);
+  }
+  .leap-emoji{
+    font-size:18px;
+    flex-shrink:0;
+  }
+  .leap-chevron{
+    font-size:20px;
+    font-weight:700;
+    color:var(--terracotta);
+    flex-shrink:0;
+    transition:transform .2s ease;
+  }
+  .leap-chevron.open{
+    transform:rotate(45deg);
+  }
+  .leap-subtitle{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin:8px 0 0 28px;
+  }
+  .leap-content{
+    margin-top:18px;
+    padding-top:18px;
+    border-top:1px solid rgba(163,23,47,0.2);
+  }
+  .leap-result{
+    background:var(--terracotta);
+    border-radius:14px;
+    padding:20px;
+    text-align:center;
+    margin-top:6px;
+  }
+  .leap-result-label{
+    font-size:10.5px;
+    font-weight:600;
+    letter-spacing:1.2px;
+    text-transform:uppercase;
+    color:rgba(255,255,255,0.8);
+    margin-bottom:6px;
+  }
+  .leap-result-value{
+    font-family:'Schibsted Grotesk',sans-serif;
+    font-weight:800;
+    font-size:26px;
+    color:#fff;
+    margin-bottom:6px;
+  }
+  .leap-result-sub{
+    font-size:12px;
+    line-height:1.6;
+    color:rgba(255,255,255,0.85);
+  }
+  #chart{
+    display:block;
+    width:100%;
+    height:auto;
+  }
+
+  .roadmap{
+    display:flex;
+    justify-content:space-between;
+    gap:6px;
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px solid rgba(30,26,23,0.10);
+  }
+  .roadmap-item{
+    flex:1;
+    text-align:center;
+  }
+  .roadmap-pct{
+    font-size:11px;
+    font-weight:700;
+    color:var(--terracotta-deep);
+    margin-bottom:2px;
+  }
+  .roadmap-date{
+    font-size:10.5px;
+    color:var(--ink-soft);
+  }
+
+  .download-row{
+    display:flex;
+    gap:10px;
+    margin-top:16px;
+  }
+  .download-row .copy-btn{
+    margin-top:0;
+  }
+
+  .copy-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    justify-content:center;
+    width:100%;
+    margin-top:16px;
+    padding:13px 18px;
+    background:transparent;
+    color:var(--terracotta-deep);
+    font-family:'Schibsted Grotesk',sans-serif;
+    font-weight:800;
+    font-size:13px;
+    border:1.5px solid var(--terracotta);
+    border-radius:100px;
+    cursor:pointer;
+    transition:background .2s ease, color .2s ease;
+  }
+  .copy-btn.full{
+    margin-top:10px;
+  }
+  .copy-btn:hover{
+    background:var(--terracotta);
+    color:#fff;
+  }
+  .copy-btn.copied{
+    background:var(--good);
+    border-color:var(--good);
+    color:#fff;
+  }
+
+  .confetti{
+    position:fixed;
+    top:-20px;
+    width:9px;
+    height:9px;
+    border-radius:2px;
+    z-index:999;
+    pointer-events:none;
+    animation:confettiFall linear forwards;
+  }
+  @keyframes confettiFall{
+    to{
+      transform:translateY(110vh) rotate(540deg);
+      opacity:0.85;
+    }
+  }
+
+  .newsletter-cta{
+    text-align:center;
+    margin-top:34px;
+  }
+  .newsletter-cta .tag{
+    display:inline-block;
+    font-size:10px;
+    font-weight:600;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:#fff;
+    background:var(--terracotta);
+    padding:4px 12px;
+    border-radius:100px;
+    margin-bottom:14px;
+  }
+  .newsletter-cta h2{
+    font-family:'Schibsted Grotesk',sans-serif;
+    font-weight:800;
+    font-size:20px;
+    margin:0 0 10px;
+    color:var(--ink);
+  }
+  .newsletter-cta p{
+    font-size:13.5px;
+    line-height:1.65;
+    color:var(--ink-soft);
+    margin:0 0 20px;
+  }
+  .social-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .social-btn{
+    display:block;
+    text-align:center;
+    padding:13px 10px;
+    background:var(--terracotta);
+    color:#fff;
+    text-decoration:none;
+    font-weight:600;
+    font-size:13.5px;
+    border-radius:100px;
+    transition:background .2s ease, transform .2s ease;
+  }
+  .social-btn:hover{
+    background:var(--terracotta-deep);
+    transform:translateY(-1px);
+  }
+  .newsletter-btn{
+    display:inline-block;
+    background:var(--terracotta);
+    color:#fff;
+    text-decoration:none;
+    font-weight:600;
+    font-size:14px;
+    padding:14px 30px;
+    border-radius:100px;
+    transition:background .2s ease, transform .2s ease;
+  }
+  .newsletter-btn:hover{
+    background:var(--terracotta-deep);
+    transform:translateY(-1px);
+  }
+
+  @media (max-width:420px){
+    body{padding:0;}
+    .card{border-radius:0;box-shadow:none;}
+    h1{font-size:25px;}
+  }
+
+  /* ---- Gate de acesso ---- */
+  #calcContent{ display:none; }
+
+  .gate-lock{
+    text-align:center;
+    font-size:34px;
+    margin-bottom:6px;
+  }
+  .gate-intro{
+    text-align:center;
+    font-size:14.5px;
+    font-weight:400;
+    line-height:1.7;
+    color:var(--ink-soft);
+    margin:0 0 28px;
+  }
+  .gate-field{
+    margin-bottom:14px;
+  }
+  input[type="text"].gate-input{
+    width:100%;
+    padding:14px 16px;
+    text-align:center;
+    letter-spacing:1.5px;
+    font-family:'Schibsted Grotesk',sans-serif;
+    font-size:15px;
+    font-weight:600;
+    color:var(--ink);
+    background:var(--cream);
+    border:1.5px solid rgba(30,26,23,0.14);
+    border-radius:12px;
+    outline:none;
+    transition:border-color .2s ease;
+  }
+  input[type="text"].gate-input:focus{
+    border-color:var(--terracotta);
+  }
+  input[type="text"].gate-input.error{
+    border-color:#b3413a;
+  }
+  .gate-error{
+    display:none;
+    text-align:center;
+    font-size:12.5px;
+    color:#b3413a;
+    margin:8px 0 0;
+  }
+  .gate-btn{
+    display:block;
+    width:100%;
+    background:var(--terracotta);
+    color:#fff;
+    text-decoration:none;
+    font-weight:600;
+    font-size:14px;
+    padding:14px 20px;
+    border:none;
+    border-radius:100px;
+    cursor:pointer;
+    margin-top:16px;
+    transition:background .2s ease, transform .2s ease;
+  }
+  .gate-btn:hover{
+    background:var(--terracotta-deep);
+    transform:translateY(-1px);
+  }
+  .gate-divider{
+    width:100%;
+    height:1px;
+    background:linear-gradient(to right, transparent, rgba(30,26,23,0.12), transparent);
+    margin:26px 0;
+  }
+  .gate-help{
+    text-align:center;
+    font-size:13px;
+    color:var(--ink-soft);
+    line-height:1.6;
+    margin-bottom:16px;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <a class="back-link" href="index.html">← Voltar ao site</a>
+
+  <div id="gate">
+    <div class="gate-lock">🔒</div>
+    <div class="eyebrow">Conteúdo exclusivo</div>
+    <h1>Calculadora de Fundo de Emergência</h1>
+    <p class="gate-intro">Esta ferramenta é uma oferta para quem subscreve a newsletter <strong>sem fórmula</strong>. Se já subscreveste, o código de acesso está no teu email de boas-vindas.</p>
+
+    <div class="gate-field">
+      <input type="text" class="gate-input" id="gateInput" placeholder="Código de acesso" autocomplete="off">
+      <p class="gate-error" id="gateError">Código incorreto — verifica o email de boas-vindas.</p>
+    </div>
+    <button class="gate-btn" id="gateBtn" data-goatcounter-click="calc-unlock-attempt">Desbloquear</button>
+
+    <div class="gate-divider"></div>
+
+    <p class="gate-help">Ainda não subscreveste? Subscreve à newsletter e recebe o código de acesso automaticamente por email.</p>
+    <a class="newsletter-btn" style="display:block;text-align:center;" href="https://mariabexiga.substack.com/subscribe?utm_source=website&utm_medium=calculadora_gate&utm_campaign=newsletter_signup" target="_blank" rel="noopener" data-goatcounter-click="calc-gate-newsletter-subscribe">Subscrever à Newsletter</a>
+  </div>
+
+  <div id="calcContent">
+
+  <div class="eyebrow">Ferramenta gratuita para subscritores</div>
+  <h1>Calculadora de Fundo de Emergência</h1>
+  <p class="intro">Um fundo de emergência é simplesmente dinheiro guardado à parte, só para imprevistos — perder um cliente, uma avaria, um mês mau. Não é para investir nem para gastar. Serve só para dormires descansada. Preenche os campos abaixo e vê o teu número, em tempo real.</p>
+
+  <div class="field">
+    <label>Quanto precisas para viver um mês, no mínimo</label>
+    <p class="hint" style="margin:-2px 0 14px;">Não sabes de cabeça? Ninguém sabe. Divide por categorias, é mais fácil — nós somamos por ti.</p>
+
+    <div class="expense-grid">
+      <div class="expense-item">
+        <span class="expense-icon">🏠</span>
+        <div class="expense-field">
+          <label for="despRenda">Renda ou prestação</label>
+          <div class="input-wrap small"><span>€</span><input type="text" id="despRenda" placeholder="0" min="0" inputmode="decimal"></div>
+        </div>
+      </div>
+      <div class="expense-item">
+        <span class="expense-icon">🛒</span>
+        <div class="expense-field">
+          <label for="despAlimentacao">Alimentação</label>
+          <div class="input-wrap small"><span>€</span><input type="text" id="despAlimentacao" placeholder="0" min="0" inputmode="decimal"></div>
+        </div>
+      </div>
+      <div class="expense-item">
+        <span class="expense-icon">🚗</span>
+        <div class="expense-field">
+          <label for="despTransportes">Transportes</label>
+          <div class="input-wrap small"><span>€</span><input type="text" id="despTransportes" placeholder="0" min="0" inputmode="decimal"></div>
+        </div>
+      </div>
+      <div class="expense-item">
+        <span class="expense-icon">🩺</span>
+        <div class="expense-field">
+          <label for="despSeguros">Seguros e saúde</label>
+          <div class="input-wrap small"><span>€</span><input type="text" id="despSeguros" placeholder="0" min="0" inputmode="decimal"></div>
+        </div>
+      </div>
+      <div class="expense-item">
+        <span class="expense-icon">💡</span>
+        <div class="expense-field">
+          <label for="despContas">Água, luz, gás, internet</label>
+          <div class="input-wrap small"><span>€</span><input type="text" id="despContas" placeholder="0" min="0" inputmode="decimal"></div>
+        </div>
+      </div>
+      <div class="expense-item">
+        <span class="expense-icon">➕</span>
+        <div class="expense-field">
+          <label for="despOutros">Outros essenciais</label>
+          <div class="input-wrap small"><span>€</span><input type="text" id="despOutros" placeholder="0" min="0" inputmode="decimal"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="expense-total">
+      <span>Total mensal essencial</span>
+      <strong id="despesasTotal">€ 0</strong>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Quanto tempo queres de "colchão" se algo correr mal</label>
+    <div class="months-options">
+      <div class="month-btn" data-months="3">3 meses</div>
+      <div class="month-btn active" data-months="6">6 meses</div>
+      <div class="month-btn" data-months="12">12 meses</div>
+    </div>
+    <p class="hint" id="mesesHint"></p>
+
+    <div class="scenario-compare" id="scenarioCompare">
+      <div class="scenario-card" data-scenario="3">
+        <div class="scenario-months">3 meses</div>
+        <div class="scenario-value" id="scenario3">€ 0</div>
+      </div>
+      <div class="scenario-card active" data-scenario="6">
+        <div class="scenario-months">6 meses</div>
+        <div class="scenario-value" id="scenario6">€ 0</div>
+      </div>
+      <div class="scenario-card" data-scenario="12">
+        <div class="scenario-months">12 meses</div>
+        <div class="scenario-value" id="scenario12">€ 0</div>
+      </div>
+    </div>
+
+    <button type="button" class="quiz-toggle-link" id="quizToggleLink">Não sabes qual escolher? Responde a 3 perguntas rápidas →</button>
+
+    <div class="quiz-box" id="quizBox" style="display:none;">
+      <div class="quiz-q">
+        <label>O teu rendimento é fixo todos os meses?</label>
+        <div class="quiz-options">
+          <button type="button" class="quiz-opt" data-q="rendimento" data-v="fixo">Sim, fixo</button>
+          <button type="button" class="quiz-opt" data-q="rendimento" data-v="variavel">Não, varia</button>
+        </div>
+      </div>
+      <div class="quiz-q">
+        <label>És a única fonte de rendimento em casa?</label>
+        <div class="quiz-options">
+          <button type="button" class="quiz-opt" data-q="unica" data-v="sim">Sim</button>
+          <button type="button" class="quiz-opt" data-q="unica" data-v="nao">Não, somos dois</button>
+        </div>
+      </div>
+      <div class="quiz-q">
+        <label>Tens filhos ou outros dependentes financeiros?</label>
+        <div class="quiz-options">
+          <button type="button" class="quiz-opt" data-q="dependentes" data-v="sim">Sim</button>
+          <button type="button" class="quiz-opt" data-q="dependentes" data-v="nao">Não</button>
+        </div>
+      </div>
+      <p class="quiz-result" id="quizResult"></p>
+    </div>
+  </div>
+
+  <div class="field">
+    <div class="inflation-box">
+      <div class="inflation-header">
+        <div class="inflation-text">
+          <label style="margin-bottom:4px;">Margem extra para a inflação</label>
+          <p class="hint" style="margin:0;">Os preços sobem todos os anos. 1000€ hoje não vão comprar o mesmo daqui a 2 ou 3 anos. Se guardares só o valor de hoje, esse dinheiro vale cada vez menos com o tempo. Por isso juntamos uma margem extra, só por segurança.</p>
+        </div>
+        <button type="button" class="toggle" id="inflationToggle" role="switch" aria-checked="true">
+          <span class="toggle-knob"></span>
+        </button>
+      </div>
+      <div class="inflation-badge" id="inflationBadge">+10% incluído no cálculo</div>
+    </div>
+  </div>
+
+  <div class="field">
+    <div class="inflation-box">
+      <div class="inflation-header">
+        <div class="inflation-text">
+          <label style="margin-bottom:4px;">Se fores despedida/o, tens direito a subsídio?</label>
+          <p class="hint" style="margin:0;">Se descontaste para a Segurança Social e fores despedida/o (não se pedires demissão), tens provavelmente direito a subsídio durante uns meses — o que significa que não precisas de ter tudo guardado à partida.</p>
+        </div>
+        <button type="button" class="toggle" id="subsidioToggle" role="switch" aria-checked="false">
+          <span class="toggle-knob"></span>
+        </button>
+      </div>
+
+      <div class="subsidio-fields" id="subsidioFields" style="display:none;">
+        <div class="field" style="margin:14px 0 0;">
+          <label for="subsidioValor">Quanto recebes de subsídio por mês (estimado)</label>
+          <div class="input-wrap"><span>€</span><input type="text" id="subsidioValor" placeholder="Ex: 600" min="0" inputmode="decimal"></div>
+        </div>
+        <div class="field" style="margin:14px 0 0;">
+          <label for="subsidioMeses">Durante quantos meses tens direito</label>
+          <div class="input-wrap"><span></span><input type="text" id="subsidioMeses" placeholder="Ex: 9" min="0" inputmode="decimal" style="padding-left:16px;"></div>
+          <p class="hint">Não sabes ao certo? A Segurança Social tem um simulador oficial — usa um valor aproximado, dá sempre para ajustar depois.</p>
+        </div>
+        <p class="hint" style="margin-top:12px;"><strong>Nota:</strong> isto aplica-se normalmente a despedimentos. Se saíres por iniciativa própria (para arrancar com um negócio, por exemplo), na maioria dos casos não tens direito a subsídio.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="poupado">Quanto já tens guardado para isto</label>
+    <div class="input-wrap">
+      <span>€</span>
+      <input type="text" id="poupado" placeholder="Ex: 500" min="0" inputmode="decimal">
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="mensal">Quanto consegues poupar por mês</label>
+    <div class="input-wrap">
+      <span>€</span>
+      <input type="text" id="mensal" placeholder="Ex: 150" min="0" inputmode="decimal">
+    </div>
+    <p class="hint">Opcional — para estimarmos quanto tempo falta.</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="result">
+
+    <div class="ring-wrap">
+      <svg class="ring" viewBox="0 0 160 160">
+        <circle class="ring-bg" cx="80" cy="80" r="70"></circle>
+        <circle class="ring-progress" id="ringProgress" cx="80" cy="80" r="70"></circle>
+      </svg>
+      <div class="ring-center">
+        <div class="ring-percent" id="ringPercent">0%</div>
+        <div class="ring-label">completo</div>
+      </div>
+    </div>
+
+    <div class="label">O teu fundo de emergência ideal</div>
+    <div class="value" id="valorFundo">€ 0</div>
+    <div class="sub" id="subFundo">preenche as despesas mensais acima</div>
+
+    <div class="breakdown">
+      <div class="breakdown-item">
+        <div class="num" id="valorFalta">€ 0</div>
+        <div class="txt">falta poupar</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="num good" id="valorTempo">—</div>
+        <div class="txt">tempo estimado</div>
+      </div>
+    </div>
+
+    <div class="milestone" id="milestone">Preenche os campos acima para começar.</div>
+
+    <div class="stat-callout" id="statCallout" style="display:none;">
+      <span class="stat-callout-icon">📊</span>
+      <div>
+        <span id="statCalloutText"></span>
+        <span class="stat-callout-source">Fonte: estudo "O Bem-Estar Financeiro em Portugal", Doutor Finanças</span>
+      </div>
+    </div>
+
+    <div class="subsidio-banner" id="subsidioBanner" style="display:none;">
+      <span class="subsidio-banner-icon">🛟</span>
+      <div>
+        <div class="subsidio-banner-title">Com o subsídio de desemprego, a necessidade real é menor</div>
+        <div class="subsidio-banner-text" id="subsidioBannerText"></div>
+      </div>
+    </div>
+
+    <button type="button" class="certificado-btn" id="certificadoBtn" style="display:none;" data-goatcounter-click="calc-certificado">🏆 Descarregar certificado</button>
+
+    <div class="chart-wrap" id="chartWrap" style="display:none;">
+      <div class="chart-title">O teu caminho até lá</div>
+      <canvas id="chart" width="400" height="150"></canvas>
+      <div class="roadmap" id="roadmap"></div>
+    </div>
+
+    <button type="button" class="quiz-toggle-link" id="reminderBtn" data-goatcounter-click="calc-reminder-download">🔔 Lembra-me de rever isto daqui a 6 meses</button>
+
+    <button class="copy-btn full" id="shareImageBtn" type="button" data-goatcounter-click="calc-share-image">📸 Criar imagem para partilhar</button>
+
+    <div class="download-row">
+      <button class="copy-btn" id="downloadPdfBtn" type="button" data-goatcounter-click="calc-download-pdf">⬇️ PDF</button>
+      <button class="copy-btn" id="downloadCsvBtn" type="button" data-goatcounter-click="calc-download-excel">⬇️ Excel</button>
+    </div>
+    <button class="copy-btn full" id="copyBtn" type="button">📋 Copiar resumo</button>
+  </div>
+
+  <div class="next-steps">
+    <div class="chart-title">E agora, na prática?</div>
+    <ol>
+      <li>Abre uma conta poupança separada da tua conta do dia a dia — só isso já evita que gastes sem querer.</li>
+      <li>Programa uma transferência automática todos os meses, mesmo que seja pouco. Constância vale mais do que quantia.</li>
+      <li>Só mexes neste dinheiro por uma emergência real — não para férias, não para "uma oportunidade". Se tiveres dúvidas se é emergência, provavelmente não é.</li>
+    </ol>
+  </div>
+
+  <div class="leap-module">
+    <button type="button" class="leap-trigger" id="leapTrigger">
+      <span class="leap-trigger-text">
+        <span class="leap-emoji">🚀</span>
+        <span>
+          <strong>Opcional:</strong> a pensar em sair do emprego para empreender?
+        </span>
+      </span>
+      <span class="leap-chevron" id="leapChevron">＋</span>
+    </button>
+    <p class="leap-subtitle">Se não é o teu caso, ignora esta parte — o resto da calculadora funciona na mesma sem isto.</p>
+
+    <div class="leap-content" id="leapContent" style="display:none;">
+      <p class="hint" style="margin:0 0 16px;">Isto não substitui o teu fundo de emergência acima — é um cálculo à parte, só para teres uma ideia de quanto tempo aguentas se decidires arriscar.</p>
+
+      <div class="field">
+        <label for="leapNegocio">Quanto esperas ganhar por mês com o negócio, no início</label>
+        <div class="input-wrap"><span>€</span><input type="text" id="leapNegocio" placeholder="Ex: 0 ou 300" min="0" inputmode="decimal"></div>
+        <p class="hint">Podes pôr 0 — é normal não ganhar nada nos primeiros meses.</p>
+      </div>
+
+      <div class="field">
+        <label for="leapExtra">Indemnização ou dinheiro extra ao sair (se houver)</label>
+        <div class="input-wrap"><span>€</span><input type="text" id="leapExtra" placeholder="Ex: 0" min="0" inputmode="decimal"></div>
+      </div>
+
+      <div class="leap-result" id="leapResult" style="display:none;">
+        <div class="leap-result-label">A tua pista estimada</div>
+        <div class="leap-result-value" id="leapPista">—</div>
+        <div class="leap-result-sub" id="leapPistaSub"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="newsletter-cta">
+    <div class="tag">Já és subscritora</div>
+    <h2>Segue-me nas redes</h2>
+    <p>Gostaste desta ferramenta? Há mais como esta a caminho — segue-me para não perderes nada.</p>
+    <div class="social-row">
+      <a href="https://www.instagram.com/maria.ana.bexiga/" target="_blank" rel="noopener" class="social-btn" data-goatcounter-click="calc-follow-instagram">Instagram</a>
+      <a href="https://www.tiktok.com/@maria.ana.bexiga" target="_blank" rel="noopener" class="social-btn" data-goatcounter-click="calc-follow-tiktok">TikTok</a>
+      <a href="https://www.linkedin.com/in/mariabexiga/" target="_blank" rel="noopener" class="social-btn" data-goatcounter-click="calc-follow-linkedin">LinkedIn</a>
+      <a href="https://www.youtube.com/@mariabexiga" target="_blank" rel="noopener" class="social-btn" data-goatcounter-click="calc-follow-youtube">YouTube</a>
+    </div>
+  </div>
+
+  </div>
+
+</div>
+
+<script data-goatcounter="https://mariabexiga.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+<script>
+  // ---- Portão de acesso ----
+  const ACCESS_CODE = "FUNDOEMERGENCIA";
+  const STORAGE_KEY = "ecg_calc_unlocked";
+
+  const gateEl = document.getElementById('gate');
+  const calcContentEl = document.getElementById('calcContent');
+  const gateInputEl = document.getElementById('gateInput');
+  const gateBtnEl = document.getElementById('gateBtn');
+  const gateErrorEl = document.getElementById('gateError');
+
+  function unlock(){
+    gateEl.style.display = 'none';
+    calcContentEl.style.display = 'block';
+  }
+
+  function tryUnlock(){
+    const value = (gateInputEl.value || '').trim().toUpperCase();
+    if (value === ACCESS_CODE){
+      localStorage.setItem(STORAGE_KEY, '1');
+      unlock();
+    } else {
+      gateInputEl.classList.add('error');
+      gateErrorEl.style.display = 'block';
+    }
+  }
+
+  gateBtnEl.addEventListener('click', tryUnlock);
+  gateInputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') tryUnlock();
+    gateInputEl.classList.remove('error');
+    gateErrorEl.style.display = 'none';
+  });
+
+  if (localStorage.getItem(STORAGE_KEY) === '1'){
+    unlock();
+  }
+
+  const expenseIds = ['despRenda','despAlimentacao','despTransportes','despSeguros','despContas','despOutros'];
+  const expenseEls = expenseIds.map(id => document.getElementById(id));
+  const despesasTotalEl = document.getElementById('despesasTotal');
+
+  const poupadoEl = document.getElementById('poupado');
+  const mensalEl = document.getElementById('mensal');
+  const monthBtns = document.querySelectorAll('.month-btn');
+  const scenarioCards = document.querySelectorAll('.scenario-card');
+  const scenarioValueEls = {
+    3: document.getElementById('scenario3'),
+    6: document.getElementById('scenario6'),
+    12: document.getElementById('scenario12')
+  };
+
+  function getDespesasTotal(){
+    return expenseEls.reduce((sum, el) => sum + parseNum(el), 0);
+  }
+
+  const valorFundoEl = document.getElementById('valorFundo');
+  const subFundoEl = document.getElementById('subFundo');
+  const valorFaltaEl = document.getElementById('valorFalta');
+  const valorTempoEl = document.getElementById('valorTempo');
+  const milestoneEl = document.getElementById('milestone');
+  const statCalloutEl = document.getElementById('statCallout');
+  const statCalloutTextEl = document.getElementById('statCalloutText');
+  const ringProgressEl = document.getElementById('ringProgress');
+  const ringPercentEl = document.getElementById('ringPercent');
+  const chartWrapEl = document.getElementById('chartWrap');
+  const chartEl = document.getElementById('chart');
+  const copyBtnEl = document.getElementById('copyBtn');
+  const certificadoBtnEl = document.getElementById('certificadoBtn');
+  const ctx = chartEl.getContext('2d');
+
+  const RING_CIRC = 2 * Math.PI * 70; // 439.8
+  const INPUTS_KEY = 'ecg_calc_inputs';
+
+  let meses = 6;
+  let wasComplete = false;
+  let lastFundo = 0, lastFalta = 0;
+
+  const INFLACAO_TAXA = 0.10;
+  let inflacaoAtiva = true;
+  const inflationToggleEl = document.getElementById('inflationToggle');
+  const inflationBadgeEl = document.getElementById('inflationBadge');
+
+  inflationToggleEl.addEventListener('click', () => {
+    inflacaoAtiva = !inflacaoAtiva;
+    inflationToggleEl.setAttribute('aria-checked', String(inflacaoAtiva));
+    inflationBadgeEl.textContent = inflacaoAtiva ? '+10% incluído no cálculo' : 'Margem desligada';
+    inflationBadgeEl.classList.toggle('off', !inflacaoAtiva);
+    calcular();
+  });
+
+  // ---- subsídio de desemprego ----
+  let subsidioAtivo = false;
+  const subsidioToggleEl = document.getElementById('subsidioToggle');
+  const subsidioFieldsEl = document.getElementById('subsidioFields');
+  const subsidioValorEl = document.getElementById('subsidioValor');
+  const subsidioMesesEl = document.getElementById('subsidioMeses');
+  const subsidioBannerEl = document.getElementById('subsidioBanner');
+  const subsidioBannerTextEl = document.getElementById('subsidioBannerText');
+
+  subsidioToggleEl.addEventListener('click', () => {
+    subsidioAtivo = !subsidioAtivo;
+    subsidioToggleEl.setAttribute('aria-checked', String(subsidioAtivo));
+    subsidioFieldsEl.style.display = subsidioAtivo ? 'block' : 'none';
+    calcular();
+  });
+  [subsidioValorEl, subsidioMesesEl].forEach(el => el.addEventListener('input', calcular));
+
+  // ---- quiz de recomendação ----
+  const quizToggleLinkEl = document.getElementById('quizToggleLink');
+  const quizBoxEl = document.getElementById('quizBox');
+  const quizResultEl = document.getElementById('quizResult');
+  const quizAnswers = {};
+
+  quizToggleLinkEl.addEventListener('click', () => {
+    const showing = quizBoxEl.style.display !== 'none';
+    quizBoxEl.style.display = showing ? 'none' : 'block';
+  });
+
+  document.querySelectorAll('.quiz-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const q = btn.dataset.q;
+      quizAnswers[q] = btn.dataset.v;
+      document.querySelectorAll(`.quiz-opt[data-q="${q}"]`).forEach(b => b.classList.toggle('selected', b === btn));
+
+      if (quizAnswers.rendimento && quizAnswers.unica && quizAnswers.dependentes){
+        let score = 0;
+        if (quizAnswers.rendimento === 'variavel') score++;
+        if (quizAnswers.unica === 'sim') score++;
+        if (quizAnswers.dependentes === 'sim') score++;
+        const sugestao = score === 0 ? 3 : (score === 1 ? 6 : 12);
+        quizResultEl.textContent = `Sugerimos ${sugestao} meses para o teu caso — já selecionámos essa opção acima.`;
+        selecionarMeses(sugestao);
+      }
+    });
+  });
+
+  const mesesHintEl = document.getElementById('mesesHint');
+  const MESES_HINTS = {
+    3: 'Adequado se tens um emprego estável, dois rendimentos em casa, ou já tens outras redes de segurança.',
+    6: 'O equilíbrio recomendado para a maioria das pessoas — nem curto demais, nem um objetivo impossível.',
+    12: 'Recomendado se és freelancer, tens negócio próprio ou rendimento variável — exatamente a tua situação se saíste do corporate.'
+  };
+  function atualizarMesesHint(){
+    mesesHintEl.textContent = MESES_HINTS[meses] || '';
+  }
+
+  function formatEuro(n){
+    return '€ ' + Math.round(n).toLocaleString('pt-PT', {maximumFractionDigits:0});
+  }
+
+  // aceita tanto "1200.50" como "1200,50" (comum em Portugal)
+  function parseNum(el){
+    const raw = String(el.value || '').trim().replace(',', '.');
+    const n = parseFloat(raw);
+    return isNaN(n) ? 0 : n;
+  }
+
+  // ---- animação de contagem para os números grandes ----
+  function animateNumber(el, from, to, formatFn, duration = 500){
+    const start = performance.now();
+    function tick(now){
+      const t = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const value = from + (to - from) * eased;
+      el.textContent = formatFn(value);
+      if (t < 1) requestAnimationFrame(tick);
+      else el.textContent = formatFn(to);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // ---- confetti ----
+  function lancarConfetti(){
+    const cores = ['#A3172F', '#C9BBA9', '#4a7c59', '#1E1A17', '#FBF7F1'];
+    for (let i = 0; i < 60; i++){
+      const el = document.createElement('div');
+      el.className = 'confetti';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.background = cores[Math.floor(Math.random() * cores.length)];
+      el.style.animationDuration = (2.2 + Math.random() * 1.4) + 's';
+      el.style.opacity = String(0.7 + Math.random() * 0.3);
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+  }
+
+  // ---- gráfico de projeção ----
+  function desenharGrafico(poupado, mensal, alvo){
+    const w = chartEl.width, h = chartEl.height;
+    ctx.clearRect(0, 0, w, h);
+
+    if (mensal <= 0 || alvo <= 0){
+      chartWrapEl.style.display = 'none';
+      return;
+    }
+    chartWrapEl.style.display = 'block';
+
+    const totalMeses = Math.min(Math.max(Math.ceil(Math.max(alvo - poupado, 0) / mensal), 1), 12);
+    const padding = { top: 10, right: 10, bottom: 22, left: 10 };
+    const plotW = w - padding.left - padding.right;
+    const plotH = h - padding.top - padding.bottom;
+
+    const pontos = [];
+    for (let m = 0; m <= totalMeses; m++){
+      pontos.push(Math.min(poupado + mensal * m, alvo));
+    }
+    const maxVal = alvo;
+
+    // linha do alvo
+    const yAlvo = padding.top + plotH - (alvo / maxVal) * plotH;
+    ctx.strokeStyle = 'rgba(30,26,23,0.18)';
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padding.left, yAlvo);
+    ctx.lineTo(w - padding.right, yAlvo);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // área + linha de progresso
+    const stepX = plotW / totalMeses;
+    ctx.beginPath();
+    pontos.forEach((val, i) => {
+      const x = padding.left + stepX * i;
+      const y = padding.top + plotH - (val / maxVal) * plotH;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.lineTo(padding.left + stepX * totalMeses, padding.top + plotH);
+    ctx.lineTo(padding.left, padding.top + plotH);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(163,23,47,0.14)';
+    ctx.fill();
+
+    ctx.beginPath();
+    pontos.forEach((val, i) => {
+      const x = padding.left + stepX * i;
+      const y = padding.top + plotH - (val / maxVal) * plotH;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = '#A3172F';
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // ponto final
+    const lastX = padding.left + stepX * totalMeses;
+    const lastY = padding.top + plotH - (pontos[pontos.length - 1] / maxVal) * plotH;
+    ctx.beginPath();
+    ctx.arc(lastX, lastY, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#1E1A17';
+    ctx.fill();
+
+    // labels meses
+    ctx.fillStyle = 'rgba(30,26,23,0.55)';
+    ctx.font = '10px "Schibsted Grotesk", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('hoje', padding.left, h - 6);
+    ctx.fillText(totalMeses >= 12 ? '12+ meses' : `mês ${totalMeses}`, lastX, h - 6);
+  }
+
+  function calcular(){
+    const despesas = getDespesasTotal();
+    const poupado = parseNum(poupadoEl);
+    const mensal = parseNum(mensalEl);
+
+    const fator = inflacaoAtiva ? (1 + INFLACAO_TAXA) : 1;
+
+    despesasTotalEl.textContent = formatEuro(despesas);
+    [3, 6, 12].forEach(m => {
+      scenarioValueEls[m].textContent = formatEuro(despesas * m * fator);
+    });
+
+    const alvoBase = despesas * meses;
+    const alvo = alvoBase * fator;
+    const bufferInflacao = alvo - alvoBase;
+    const falta = Math.max(alvo - poupado, 0);
+    const progresso = alvo > 0 ? Math.min(poupado / alvo, 1) : 0;
+    const completo = falta === 0 && despesas > 0;
+
+    // anel
+    const offset = RING_CIRC * (1 - progresso);
+    ringProgressEl.style.strokeDashoffset = String(offset);
+    ringProgressEl.classList.toggle('complete', completo);
+    ringPercentEl.classList.toggle('complete', completo);
+    animateNumber(ringPercentEl, 0, Math.round(progresso * 100), v => Math.round(v) + '%', 600);
+
+    // números principais
+    animateNumber(valorFundoEl, lastFundo, alvo, formatEuro);
+    animateNumber(valorFaltaEl, lastFalta, falta, formatEuro);
+    lastFundo = alvo;
+    lastFalta = falta;
+
+    subFundoEl.textContent = despesas > 0
+      ? (inflacaoAtiva
+          ? `${meses} meses × ${formatEuro(despesas)} + ${formatEuro(bufferInflacao)} de margem para a inflação`
+          : `${meses} meses × ${formatEuro(despesas)} de despesas`)
+      : 'preenche as despesas mensais acima';
+
+    if (completo){
+      valorTempoEl.textContent = 'Conseguiste! 🎉';
+    } else if (mensal > 0){
+      const tempoMeses = Math.ceil(falta / mensal);
+      if (tempoMeses <= 1) valorTempoEl.textContent = '~1 mês';
+      else if (tempoMeses < 12) valorTempoEl.textContent = `~${tempoMeses} meses`;
+      else valorTempoEl.textContent = `~${(tempoMeses/12).toFixed(1)} anos`;
+    } else {
+      valorTempoEl.textContent = '—';
+    }
+
+    // mensagem motivacional
+    if (despesas === 0){
+      milestoneEl.textContent = 'Preenche os campos acima para começar.';
+    } else if (completo){
+      milestoneEl.textContent = 'O teu fundo de emergência está completo. És literalmente inabalável. 💪';
+    } else if (progresso >= 0.75){
+      milestoneEl.textContent = 'Quase lá — faltam só os últimos metros. 🔥';
+    } else if (progresso >= 0.5){
+      milestoneEl.textContent = 'Já vais a meio caminho. Continua assim.';
+    } else if (progresso >= 0.25){
+      milestoneEl.textContent = 'Bom começo — a consistência é que conta.';
+    } else {
+      milestoneEl.textContent = 'Todo o fundo de emergência começa com o primeiro euro guardado.';
+    }
+
+    // ---- comparação com dados reais de poupança em Portugal ----
+    if (despesas > 0){
+      const alvo3Meses = despesas * 3 * fator;
+      statCalloutEl.style.display = 'flex';
+      if (poupado >= alvo3Meses){
+        statCalloutTextEl.innerHTML = '<strong>42% dos portugueses</strong> não têm sequer um fundo capaz de cobrir 3 meses de despesas — e tu já tens. Estás à frente de quase metade do país.';
+      } else {
+        const pct3 = Math.round(Math.min(poupado / alvo3Meses, 1) * 100);
+        statCalloutTextEl.innerHTML = `<strong>42% dos portugueses</strong> não têm um fundo capaz de cobrir 3 meses de despesas. Tu já tens <strong>${pct3}%</strong> desse marco — continua, estás no caminho certo.`;
+      }
+    } else {
+      statCalloutEl.style.display = 'none';
+    }
+
+    desenharGrafico(poupado, mensal, alvo);
+    desenharRoteiro(poupado, mensal, alvo);
+
+    // ---- subsídio de desemprego (informativo, não altera o cálculo principal) ----
+    if (subsidioAtivo && despesas > 0){
+      const subsidioValor = parseNum(subsidioValorEl);
+      const subsidioMesesElig = parseNum(subsidioMesesEl);
+      const mesesCobertos = Math.min(subsidioMesesElig, meses);
+      const cobertura = subsidioValor * mesesCobertos;
+      if (cobertura > 0){
+        const necessidadeReal = Math.max(alvo - cobertura, 0);
+        subsidioBannerEl.style.display = 'flex';
+        subsidioBannerTextEl.textContent =
+          `Com ${formatEuro(subsidioValor)}/mês durante ${mesesCobertos} ${mesesCobertos === 1 ? 'mês' : 'meses'} de subsídio, `
+          + `a tua necessidade real de poupança cai para ${formatEuro(necessidadeReal)} em vez de ${formatEuro(alvo)}.`;
+      } else {
+        subsidioBannerEl.style.display = 'none';
+      }
+    } else {
+      subsidioBannerEl.style.display = 'none';
+    }
+
+    if (completo && !wasComplete){
+      lancarConfetti();
+    }
+    wasComplete = completo;
+    certificadoBtnEl.style.display = completo ? 'block' : 'none';
+
+    localStorage.setItem(INPUTS_KEY, JSON.stringify({
+      despesasPorCategoria: expenseEls.map(el => parseNum(el)),
+      poupado, mensal, meses
+    }));
+
+    if (typeof calcularPista === 'function') calcularPista();
+  }
+
+  // ---- roteiro com datas de calendário ----
+  const roadmapEl = document.getElementById('roadmap');
+  const MESES_PT = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+
+  function desenharRoteiro(poupado, mensal, alvo){
+    if (mensal <= 0 || alvo <= 0){
+      roadmapEl.innerHTML = '';
+      return;
+    }
+    const marcos = [25, 50, 75, 100];
+    const hoje = new Date();
+    roadmapEl.innerHTML = marcos.map(pct => {
+      const valorAlvoPct = alvo * pct / 100;
+      let dataTxt;
+      if (poupado >= valorAlvoPct){
+        dataTxt = 'feito ✓';
+      } else {
+        const mesesNecessarios = Math.ceil((valorAlvoPct - poupado) / mensal);
+        const d = new Date(hoje.getFullYear(), hoje.getMonth() + mesesNecessarios, 1);
+        dataTxt = MESES_PT[d.getMonth()] + ' ' + d.getFullYear();
+      }
+      return `<div class="roadmap-item"><div class="roadmap-pct">${pct}%</div><div class="roadmap-date">${dataTxt}</div></div>`;
+    }).join('');
+  }
+
+  function selecionarMeses(m){
+    meses = m;
+    monthBtns.forEach(b => b.classList.toggle('active', parseInt(b.dataset.months, 10) === meses));
+    scenarioCards.forEach(c => c.classList.toggle('active', parseInt(c.dataset.scenario, 10) === meses));
+    atualizarMesesHint();
+    calcular();
+  }
+
+  monthBtns.forEach(btn => {
+    btn.addEventListener('click', () => selecionarMeses(parseInt(btn.dataset.months, 10)));
+  });
+
+  scenarioCards.forEach(card => {
+    card.addEventListener('click', () => selecionarMeses(parseInt(card.dataset.scenario, 10)));
+  });
+
+  [...expenseEls, poupadoEl, mensalEl].forEach(el => el.addEventListener('input', calcular));
+
+  const EXPENSE_LABELS = {
+    despRenda: 'Renda / prestação',
+    despAlimentacao: 'Alimentação',
+    despTransportes: 'Transportes',
+    despSeguros: 'Seguros e saúde',
+    despContas: 'Água, luz, gás, internet',
+    despOutros: 'Outros essenciais'
+  };
+
+  function getResumoData(){
+    const categorias = expenseIds.map(id => ({
+      label: EXPENSE_LABELS[id],
+      valor: parseNum(document.getElementById(id))
+    }));
+    const despesas = getDespesasTotal();
+    const poupado = parseNum(poupadoEl);
+    const mensal = parseNum(mensalEl);
+    const fator = inflacaoAtiva ? (1 + INFLACAO_TAXA) : 1;
+    const alvoBase = despesas * meses;
+    const alvo = alvoBase * fator;
+    const bufferInflacao = alvo - alvoBase;
+    const falta = Math.max(alvo - poupado, 0);
+    return {
+      categorias, despesas, poupado, mensal, meses, alvo, alvoBase, bufferInflacao,
+      inflacaoAtiva, falta, tempo: valorTempoEl.textContent
+    };
+  }
+
+  copyBtnEl.addEventListener('click', () => {
+    const d = getResumoData();
+    const resumo = `O meu fundo de emergência (${d.meses} meses de despesas): ${formatEuro(d.alvo)}\nFalta poupar: ${formatEuro(d.falta)}\nTempo estimado: ${d.tempo}\n\nCalculado em mariabexiga.github.io/excorporategirlie/calculadora.html`;
+    navigator.clipboard.writeText(resumo).then(() => {
+      copyBtnEl.textContent = '✓ Copiado!';
+      copyBtnEl.classList.add('copied');
+      setTimeout(() => {
+        copyBtnEl.textContent = '📋 Copiar resumo';
+        copyBtnEl.classList.remove('copied');
+      }, 1800);
+    });
+  });
+
+  const LOGO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOmUxN2U3ZDg5LWZmYTItNDk4OS1iMzZiLWNlNjdhYTQwZjgzZgAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNou8UBD5ylziCgkTh7FQcGPQAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6NDZkYjQyMjUtZjM0OC00ZWFkLTkwYzYtMjIyOGJhMmZkMzM5bHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaK7EyvrfM76AKDEs5o7iJMsAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIBaxTM1qearRAqDtTqHwzX1Kvay/O2b6rB51iqcjAY7WpGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2istggRFdy/4py1XkQM2M5/AAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFggODI7arYroRyGwBVwvwNRqkBUS7yxSe4YJQZi06+liGZkbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTplMTdlN2Q4OS1mZmEyLTQ5ODktYjM2Yi1jZTY3YWE0MGY4M2YvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDpmM2RhZTk0ZS0yOTIzLTRmNjUtOGFiMC05YzJmMTBkZDcyZGRyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggFrFMzWp5qtECoO1OofDNfUq9rL87ZvqsHnWKpyMBjtaiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYINh+Xm+/LbtZ+NQho8yaF31bTdNi47tVHbY4BEH9Y4L6omN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYIGEMu/wD9ta4TdWEESThQrdG74r+dFncLbBw88dnIH4ldGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2WECWO1JlquzN8q5e/gbSzzCjh0ESqTyzx/jhZXj3pqJRjrAwEFvD8iET4wHqzugdX1sC7IcjWnB3VaGxTGJrUP7pe7C7FwAAKBhJREFUeF7tnXl0XVd978/ZZ7rnzlfzYE2W5Ul24sSOMxAyTyQrJMALCQkQ8kIhFF5egT4o0LJoSxeltIVSeG0ewwtj4UGAAAnQhMyTHcujLMuWZckar6Q7z2fa+63f3ldXs+34WBDo/qz8YRvp3nP2+e7fvA9iMjoocDhnCzrbX+RwAC4gjiu4gDiu4ALiuIILiOMKLiCOK7iAOK7gAuK4gguI4wouII4ruIA4ruAC4riCC4jjCi4gjiu4gDiu4ALiuIILiOMKLiCOK7iAOK7gAuK4gguI4wouII4ruIA4ruAC4riCC4jjCi4gjiu4gDiu4ALiuIILiOMKLiCOK7iAOK7gAuK4gguI4wouII4ruIA4ruAC4riCC4jjCi4gjiu4gDiu4ALiuIILiOMKLiCOK7iAOK7gAuK4gguI4wouII4ruIA4ruAC4riCC4jjCi4gjiu4gDiu4ALiuIILiOMKLiCOK7iAOK7gAuK4gguI4wouII4ruIA4ruAC4riCC4jjCi4gjiu4gDiu4ALiuIILiOMKLiCOK7iAOK7gAuK4gguI4wrZ1W9zzhWEEEEQK58mzv3xdQ4X0OsAIoiShGSJYCxgIogCwUQARf0BwAX0+4YQUZZKU4n8WFSvr5Z9OjYtJRhAmvIHoSEuoN83okgsZ/TRp0Z/8bS3qS64rk1UpKptG+su3z7Ppb1+eV0KqGK9/3BCgbOEEAGhkz/+9dD3f1mKxvMjk6VYUg0FitF41YWblYCPOM7rfBFWLQsjs16ciaDy11Mw+zOiJIky/Ae/+wcSCpwN4LxkM5GZer6nNJUQZUkN+gUsZAdHZV2VfV4IiV73W2h1LBD16yJC2LKxYUKEqMoCEVbcTyA2gkA0CBuWlc1j2xaJIPl0yaPBOv4OZESAeToQRVE8x06k/PnljyWCgBCysrnM0WGMsaRIdqFoj0x4aiMtt1+HFBkbpoBOl46Vr5rA9QrC715wqyAgQkRFNmYShbEpx7CwacHeigS9TXVgkzFevFmpGZdU1YglU70Dmf6h/Gi0ODlj5QrVO7qbb77C396EVHUVNUSfqyhLkiILImJ/JRhjyyaOI6JzZqRFSQJBYMIWoSwNJEq6pjfUmPE0MW3bMDd88B3VO7rtYkk8tXrmX7YgEoyJg4njEIzP4TWflnMtIEKQIudHp4Z/8Fj2xLjeUK0EA06xKCAUWNtadeEmX3sT7JTZrU4wQYqETWvit6+M/vyZTP8JsFKC4JgWtp3C+HT+5GT7nTdVbe9GilT5rTkqxRP6mQST12w2qB8RRdGIp3LD40YiJeu6qEhqOOBra1L8PqdYOgfbmho3O5d3iqakq7LugVsQRWxZvjUN/vbmicefFyREMF7/wNvX3Xe7UzJObXmowZZFWTKmE7mTEwRj2adrkZCnrkryaE7JAHn9TtzfORUQIUhV0v0nhv7j8dSBo9h2rHRO8nmUgFfAgpHI5EcmGm+4NNLdBesJ1Q4seVQjnhn4+o+HvvsLp2TOPX5wIKKdzcd2H1LDAdnvDW1au3hjESIiRASB2A4sqCJLuopNizj4NHu3Ar3g4sTM+G9ejO06mNjbZ2fzyKOBk5Gk4Pr2DX96V93lF4IrcfMwqEl2svljD/3IiCVrdm5tvOENSsBLLIcIRNLUzR+9D1u2GU81XH/Zuv/+FrBN5JTRD4HfKoxNjf/mhfHHnsseH5E8mq+lQasK+VobQ93rmm+6HHlgKX4HpkhMRgdPa6bOCHiESmz3oWP/5/+lDg1gy1b8Xq2uyttU62trMpOZ4mRMlCX/2ub2t93oX9eCDVP26ukjJ3o//42Zl/fDhpx1FuWHBTGC6BiWr61pwwfubLrpcqQuKI2IkmSms/nhcTASgohtR/Z6wt3rJJ+OS8bpHzkhku4Z+8Uzx7/xSLp/CFs2kpAI1TwakWGCTVMJBbb+1QPt/+0Gu2SwGONsEAVs2iM/eWLkkSeUoN/fsabu8guqd2wpO3QqYvhCw5R9XscwhdPFzkhVJp946di//TB1+DhxMFIUya8jWRIcUoon1Uiw6fpL13/gLn9bE5iis77sM+PcWCBCiKQo8Z6+/q98L9HTR7MuolWH695wQd3lF/rXrrHS2dFHn8kcG8r0D0Wf3t3eWKOG/JmBkb2f/FKip0/x6TTuoLEIDb3LoRISkSKVpmKFiWmaymG6O6lxJiTVO5Dc3586POiUDNmnC4SkB06G1re3331zpHsdtuxTrB3BRPZq47967sBnvmrEUpKuSaqCLcvOlARBAGPmUZGiO/li72cf8jbW1F52gVMsQRDzGgHn4tWnn90z+O2fCw62C6X86FRi35GanVs7732z3lhHHMcxLRGCMNkuFKkNXlmphIiSFH1q1/5Pf7U0OSP7dAdbdqGAdM3M5JGEkCI7heLoz58WBGH9B+7yNsHnr6qGzoWAqD8uTsdHfvpkdnAUKmMOVsL+1rdd13nv7YpPx7at19d03O3t/fw38iOTk0++HNm20d/e1PPRf0gcOArG3KGRNZWFlS946qvXvvPW0Ma1ff/4f3NDY9i0o0/vbrz2Yn9HiyjB+ooIxV7tHfreL5P7j5TiaWLZkkcNrm8jmAz/8FfF6cT2z39EDQdWWjvqOrX0kaEDn/mqmUgz8dklw9tc13D1xVpVKPrUK6nDg0hVJE01YqnBhx+tv2onjU9X7jCwZtaiZ4+xrHuShwYGv/WoMR0XJQkMDEKihPInJwpjM3pzg+A45d/C4JFPVeWgop9+Yd/Bz/xvI5aU/V7HMKp3bKm6YJOIxKnnekozCUSL2lpdZPKJV0RJ2va3D7KYcvU4FwISRWI70ad2JQ8dtTJ5cA1ez4YP3NX5rjdjjJnxt/NFb1Nd7SXnx3f3FqOxvn9+GJfMZO8xxauX1YNAdoIgtNx6ddf73x7u7lQjwezg6KG/ewhsVf9QbHevr32NSM3PzMv7Bx/+2cyug8SyRQkhj0owLk4nJI8HqUruxGhs98HGay9ZaeeBkTOtw1/4ZnEypvq9hBC7UKy7Yvu2v/kf/o41stfTcPXFz9/zMWLbGGPZr8+8tP/41x9Zc+uVIF3ds4wvI2A/iGMT2xYlmeVXBIOLTB46dvCzD6V7B4jtCIJNoyvRyub0xlp/Z7OA5z3d04XNkJ0MT/T/6/cKE9MShDimr6Vh22cfjGzpsvKFrvfdcfgfvjn2+HO+jub88IRAyPRL++I9vdXbu7FprZ4RcpujQhqlKon9R4Z/+Kv80DjsJwltfPCete9+M3YcgaWUsPAQozRcc7GnodrOFhJ7+1K9A7JGazx042LTlnTP1k+9f8c/fyyytcsulsx0NrKlC7ybA3mvmcpgw0SaOvPS/r4vfnvmpf2C7UDJUUR2oUSIoAYDVjYnCIIxnYi92mumc/DVSwpI1Kd4pp7dM/XcHtmrEyI4hhHc2HHh5z7sX9ti5wqlmURo89qq7Zsckwb1NEg/8JmvvHjvp5KHjyNZXvyZ4FZQaTqeOXIC246oyJBRYyxpSubo0MHPPhTffQhMlyiKcLFIJEJ+aFz26d41Ddie9S+n65xCQChLU8/3JPb2IQW2vV0yW996fWhjRymexIapVYU733O7Fgla6awoghfOnxgf/sGvIDldPfsjuBQQzX2MWPLov/0gc3SY2JA7dN73ls533Qp/np9JgpWytZpwsKsVHqGmSh61XLgToYahBv1bP/Hede+5DexBsYQkidjY39XqaaghtkXjEkUJ+PLDE4MP/yzdOwBrQg2+XSgG1rVe+PcfXnPrVVYqhxByLCs/PGHnCstsO+h7IyuTO/GtR8F6UW+LNHXrp97vbW20snlW/pZ0rfW2a+jC08VHouTxpPsGS1MJpMoL6o1EQKo68ZsXD33ua33/9K2+L367MBaVvToE+MlM/5e+k9jbJ+kai+0cw7TyBSOVbXnLdW133ABB1azLA9c8+23LQKus+dHJ6DO7Cc09sWV76qsbrrkEW7aIJBFJzMb7WpssduNg6lC6b9DM5JC0XAXkHOHKhRFCZFWZeq5n+vm9skfDDm685uL1D7yd1rWcRbk0C7RDm9eJ4hO4EkxQ9SBZ2vyx+9rvutnOl+DOqeUgGCt+rxoJFkajgoCNeCrVOzDyyBPxnsOihEA9DnxKy1uv2/jBd1RdsHno+48JIn3etNAEUlgCIVjWfRNPPzuz6yB7rk7JaL71yro3XGDni5DIUHPolIy6K3YEu9qyg6MSTZGgXkCImczMH9qhchQLY5ND//FYqu+EQMjUs3uyR4c3feTe6ou2DH3/seizexBCImSItl0yQlu6fGvq1XBw44N3+9qa7XyBmWdi23beQB5NUpRlCq0UEaHkgaPJff0synaKRsP1l4Y2r3UMk60zLK9P9zRU2dm84oeCLXjzkxPpwwN1V+yw80VRdOttlsWVgKAU5ji54TGEEFiCrtYtn3ivpHtWqECIAsZmIg3PQxRnzY9AHNzxntvb73wTLdnNFuNpQI1URdY94A5UZerZPfHdvbmRCWLZoB6MHdtZe88tWz7xXqQoZjqLLYs9XVEQ1EhI8iwpXhN4DHa+MPzDX0OwoinEwbLfu/adt0J6RWaLPVDfc7SacPXOLen+IUkrfw6xHJN6hwp0S6iJ/f3JA0fLqYPfO/PygdyDfxfZtin2ykHq0CFwVqtD3X9yX8vt12lVIVYAK6uHkhsazxwbln1Q6/LUVy9xkWBrnaIRe7XXyuSQDC4SaUrzDW+ATVKaLRhSKyXrOlIUWAIMN2vlCpljJ+uv2nmOzM0yuBIQbHhR9LU2CUhUqyNdf3KHr60JxL4km4C1VpX8yOTYL5+phCYiEq1CqfH6yzZ+6G6IBha1cjBBHkWtDkNtXkKFsSirHEIWIwiO43Tc9aYtH78fybJjmFCrpC4ATBBCajgg6R7WJqo8cWp+9NgrB2ZeOSBpmgDRjxnZuj7U3Un38dwGhX6G7ZjJ7Nwv001OC05zgK2yrLrLt9dccv7kf76k+KH9KXs1I5Yef/w52aOBr7FtT2P1jn/8WP1VF9nZAlV52aIwa5c5fnJm18FM/5AgCNiylov9IclNHx+J7+mFWAqJxDD1hloWHc85QWo48ycnIFpnUQ8NzmSfvrDHd45xJSDYTJZds3Prjn/6WKCzJbhprVMwVsxFRXH00acKI5MSDSNo4GyFNnd2f/Q9kJGWFv8iEaDmAdk4pvUhCZWLQIJgG2bb267f8hf3I02hQQBYdahHQ+tKlD2av61JolXHRRkTEYTJp3bZuaLiB8ER26m7cocWDlo56k3YstO2wMwLe6ee3SN7NALFpzK4ZC0ISEHIWI0Ez/urB4qTscyRQQjsMHhPRYHkDnxNyWy59eq6N2434mkkgcOaZ8EEQRKzA6PZo8NGPClgoRiNY9tZVC9lfa6Zl/bnR6LMyTqWHd7a5amvJlYlBoe1srIFI5Gm/Vf4aoyxpzbibW2EKcdVw51fpBGM3ljbfMsVwY0dtOS/zJWC+dHUzPGTJx/5T2omyj5blKTOd78ZDEBxedlBO0OevULoWcC6EMsKd6/ret/b5YCXqoduZUEoTieg5kGI7Pd6WxpAcPNTMLrEdiYHYQRokVaDvJ7q7ZsXJWqgbMs5+cgTViZLXds8k6PJixv0NBwJdLac/9cflLweqERQ58smCGCfKFJgXVu5u7K4QkhEJAkCKYxPmYmslc2XZuIwvDB/iIVaESuTTx485hQN8N1EEDAJbWiX9AXiphbSkbz63J4hxL+2RQsHy1e1OrgTEANjp2Q6Kxcb4JHYzuDDP8ufnGTbiz4k29vS0HDVTliyU7SdFzTvQa9y0L/pz94d7Gqds3Y0mcqPTBJodBO1KqRVhRavGo2oMgMnM4MjNA0mxHHUcMDf3gzx0OyjBVXpnukXeiZ+9TxN8hd8vaJ7lu4Q9oBrdm5pftMb7cK8Fjo1ip6aSGhDO5jGJfVlkJckyj5v9sRodvBkbng8e3zUyuZZdlk2h1BhkgrjU6nDA5VgWVRkX3vTYj0g0ZhOlCdA6GYTJUmriYj0Zs+2C3N6zoWAoMKBVmoVQaFIg0hz/PHnkSIv2O60OHSqGpcIKXTlJkQkYMtue9v1DVftAJdHDQkLja1cIXdilM2le2rCaiTIHN/ck6BOMLbrgBFLQS2H9s48NZFywXqelREImXziJStLI7nKZ9BHIvu81MAsWVZwGqTtzpuUoI8KF35AFAUowTfVeVsaaBVxKfBRnoZqx7Agw8/m8yMTZjKzUGmgg/zoVGF8uuxkCaynF3ogC/eWIMb2HM6dGBMliV0gZI624xRgmmD1fNi5ENApgKcLQwvD33/MSmcqVTh4nAjiAzOdoRny8h8BPmB26WmQaIY3rV37rjdDWDC3R6EWVZycyZ2cFGUJKbJ3TQMUEeSF3oeGXIm9R+b8GsZaTQRibZAa9aq0xhjbc3j88RcWOQhmmfyda2inc/HVwocbVnB9u69jDcTjZQmIxHH0umpIqpdrSLEY3N/a6G2sJRYMHpWi8ezxkfmfXr7snl5cmk3XHawGoLoBucXstCdYqcnpsV8+Y1XKp1S+hGDQNMavbwu0MoRgpKqJniNTz/dAkWO+UpAoOAsznYVA5S1fzA2PlwMRIoiK3PHOW33tzZUaMQXS19zQmJlMwx6VEDx7my1ZZewIlthMZPKjUxCHlodJSNWObpgcrdgMhOxSafCbPzHiSfpjsxdEXaRaFfJ3tixvMqmP1qpCdZddML+JCxIpFLGzQltXFIgNHjnQ2QLBnITsfDG+7wj0y9jMFGSdkpXNZ4+PVlRLCJY8nvLAa+UCEYo+vTvdN0inpmjOIUCQgC1bjQRex0H06aBbhIz89EljJiEubgKIjoNhxywXeEMjSVPTR4dThwYkTaEjZiYMKN50OTaWTlaI+dEoqyxDswAmaJX5nhGmhVQ11Xc8f3ICZidoowppSmjjWjp5Q7UGNkZLHTg2+dQuKD4tjH7AOAW8kgZNt+V3M/VitZdtk71QuGKVPVGWC5MxI56me2A5M0uLNzWXnE9DfriMxN4jMB+twAQwICErlWX+qzyFAHlfQAn6BObCaKxjxNPR3+5yIAKbdSkiWGkzkcbWst7znLGaLoxNJ56cSPQcXtBCYrPGVFzQ51vBfYmyFO85bCbB8bGUuHp7txIOYNowmfslMA8ORNDUviFFQpoKD2DhcxZFId7TZ1fSdTpl4W2qpZHE7I+KYvTp3eXHMD/5os9J1qFTu+JkLTVCvtYGGY5SlK9QlJCZyhbGwOwt76Yh0MahjR2y30scB8lScXImPzIBnRx6P0hCpVgSjCvLHFnAly3YeRjyZIsgSih7fCQ/NgUzjXOeHcRnprJWJlcOFleHVRQQ2/eTT75MGwK080VnxALrWiHsVmURiaICK7X01pjvT+7vLzfUaG3G19a0ePfTHqVTMrODY7BHHcfTUONrbaT167kiIv0ZK9N/gikPhGvZnoYaT0M1TO9T44EUBWb8Hn+Ozv8vvCRardBqwlCUmx+bL/oxuBiaTJR/G8qedqFYmoqVXdISINB2bL2hRqsOUy8mWZl8Yl8/1MCYCxbF3PB4uTZbzl4tf8carTZCbJvKB1xVfF+fMR1HC5vH9DZhJv0UTTb3rJqA6HFdM52dfmEvm1yGp2iYbH7FMUxs2sQhy6cHtHhv5YvFKAwxUm8gIE1RQ/7lSinQnYB9RvM1X0uDt6lWYkP4TG6syJbLl6Ixuhdpkc12/G2NajgIQTrog0i6Ov3snvzweFnriyCCpKplOzobupYNUsUc0gLQ3H6gd40ty0zlVh7VAPOphAKe2iqwWwg+IjNwslzyoRixFLbnRVGQ2CPQCjM/kIHmM/1DUCVf1ACgQWRpOrEgnTzXrJaAaKynxV/tje0+BKEDq6pJqP0db8J0YJ49Wzj9s8wAHkQGVipTnIpD9ZbGLLJXV0KBpeYKsrmiYWfz0CwURS0SQvB1c24OhARRQqo0A6Ex624QjH2tjaxRSr0AlHFHfvrkSqZCEEBhlUiFjaTNvLR/319+efzx58D40TIYNs35CRe0/CynNBOntmq52AlagQROZYAzhTURJZQ7MWrEUiyLJIQY8RSxnUqhSpSQt6lOoCERq02UonEYhVhsDmkFkmYh51ozC3DXyjgNJN5z2MkVZb9XIIJtmlUXbgpvXnf8a49AQQiWRJTY+YSF0Ecq2vkS1DDYriKCGg5A/6FiV8rGBVbQSKZpb5K2qUsGDLUteFhElFFhbApaoWwmlf6Wv7OVFXZZ23/81y/Eew7LuraogDT7RUSNhJAi21ZJwFDsju/p2/fJf8mdGEvs67cyuaoLNoW719n5IjFpWbJyBEwQ7HwJbO2KmTREinpzHcsZ4XbiqdJ03NdcB0Eyxo5hMFtDfwD8o5XNl+eoqK/MHh+BWcQl47ZwFbaTH43iJaUHFk7QJ+A2wV8dC8S8RiaX6hsUWLmP9j9b33Kd5PVATkE785JHhQbk0hiI9mjtQhEbdJQOHJjoaaiR/T4wYwvUBmfKjESGFXAhaM0WQChoQdYjIpQdHHVYl5faQqQqnroqKOqw+Q3DPPGdX0CfvzLzsGRhtUgQanS0IJQfmdz3yS/mRyeVsL8wMnnkS9+Zfm6PIIpWOusYVqX4SedARFmHYx6nxt/WBNdMp1qtdM6Ip9i6QeNdkanQK4GVUJicoW3U8qGD5IGjMPy03PQca/VXbpxuHjBrkqZKunYWI95LWR0B0fG50nSyMBplV4kty1NfU/eGC8x4qtz+pE0r2Q/zyEvWF9bdzhccs5yxw4h+VWhueno+8Ngy5fIM3VU0mV9oghxcmo7NGQVCkIRgmhbAkleffnFfbNdBif2LbWvVYU99DQuPWEIOgmuooUcgZKdYOvDpr6QPD0Kvw4FJAWxa3pZG2euBDHFe/jZ3Eac7WatGQtRnwY2z7AG+nYZEMMRITy8xmwvzwek8na2GkN3OFeBcmOMsI1GaspWisUoiRpv5CGlq8kD/1DOvWpkc20JuWBUBsWyzFI1B2swGoAyr5pLzghs6ckNjlVEYLRKEpHexUWEuRipF49iYPdlEXZjk9Sw9L0fPBGYqUQIYLxmVB/yY6ac9qdJ0coHqEExSsx2PS8bAQz+CUi+VC7Zx7WXb4CwAG0eHZAbSSegrSTDFtu9TX5584hUl6GfnVu1Cac1tVzfffAUU7krmfK2UpyoWjaksAXxowMcO97BQafqFvaVYiibzsJJMxpXf87bUQ50Tg5kvjE+ljw7PU9gcrNxvxFPQHkFwalHSFKdoDHz9xwf/9t/7//W7PX/+BfgWVlk9W1ZFQCwfKcVoQQyiYNi49VdehBQ5eeCYUyof+ZZ0j6xpy9RJ6RuWChMzLNaGmyNYq44sW4YhRLBzBRoTwJAaLhqigOhEz7ylhAGu4uzfqU+UoOmBHagOTPz25djug9BLJ9BClzxq5PwNC3rDNM/31FXZueKrH/786E+eoLYQ1OMUioHOlg1/+g7qGoRiLAFj0QvKVMLS6GQxMBerzI4PsAnrhDEVhw4jQp66qkpdkempMDYF07cSuOzkoWPGFM1Vl4kEQGFmMpMbngANy3JpOtH7ua/1/8t38yOTmaPDyUMDLHc7e/m4nYleAWb3zXQeKTKSJWzZWm1V1bZNVi6fPDQAJytoX13yqJLOJqOXVP0cJz8WLRdtqIgkny5KMFe68DshDTZmErObnbCeAC3Izv4krTTOP5lA8zLEXgpmzKSOfvl7sJvpl7F6NByxqOhg9mOmntr18vv/euwXz7A2Aj0mYEs+/bxPf8DX0kj7D1TKs6XtMkiSAz4R0Zs+BRizH6CLgeyiYSTT7DCCp75mtnxADaKEiuNTZioDc5ip7PTzPdhaptVftr5ItIul3MkJNRwojEb3ffJLJ3/0GyIITgFSjartm32tjfOn0s6C1cnCaHXLTKYhuMPwUEPr23xtjaVoHCJoqNPDOqmRYLm/sUg/EAAVC2PRStoMFTpJWlo0YolGcSYxu2AiUmWkqYuDKgQn7so/Q/Nbp1Ay4E08wYOf/fdU73F2SJT2fW29qb5m55YT3/k561rMxq6k74vfFgRBDQXYW1fo6Ag+/28+1Hj9pVYmXx5LAnczW0ikdkvSVChfVXKolfccGwOjpR2YOTTiafZP4BnBEs+VywkmVqYgedTEM/2Jnj7q+5b/XEg/ZDn621eUoG/iNy/OvLhP8misByIisflNb5R9XitXvvizY3UEBJGEbWVydgFmQImDfR3Nasg/89K+4uQ0PEu4Yzi6ilRl8clzaCEppalEcXyaVRHpvhPgzhcFijTAdIogBWb/oQ+mqax3VoFN0+qNNRUjD2mXaR1/+Ke5kxND3/1lpXsFMx4ObrrhsvDmTr2xJnVogI7ul3tJkEzRtAjqBUSw8sUtn3xf+x03Mm/C8mo1HGDj90QQYJrRoSf2y+dPlglzK7qH15hAd53+A3Tp7VKMBm2iqAR91Nsa4C4g/JfMVCbTf6LhqouS+/vNVHa+Z2ffPufOaDcpefBYfG8fkiTJo4G8MbGLxqaPvBsGmJabP35NrEIMxM6dGFZhfLosDpibboTe1p5e6DTRRg+SJL2+pnzDC583UuRU7wBUEaELRvsMqioHlkv4YTWzJag3SrQo58A0RcXYMKjJqbl0GwQuZeMBZcDpZ3sOfPorkIbQEjZosWQEN7S3vvU6QoT6Ky+i0i+3C8Dk0OcCOZfl2CWj++P3r//AnfS0Q1kZBGPvmnq1KiRKSPHrWk3E39Ec3NQh+XQ4H3cK/dCUk5Uiy/0K0ypNxaEfirG3qRamV+elS8R2Un0njHhq6oUeFuVXgNoHO9NNu4ewr0RRUmTFq0selU32Oaa1/kN3b3zwnazV/ZrkspTVskACxlYuD+V5BQTha22086X4nr5ydILh9Kp3Tf1yNwB3Fdt9yCmWYJKGjoeq4YAGR5UX3C3rNUK/cHaKb36wPPfiFzqsU7tza+T8jZCrayqNyiEzZzMTrKEGhWCEOu+9zdfaYGXzzTddPvP83uTBo1a+AI0F1vyFAVZ4A+aWD7+76/63Mvta7q/RZ+Ntro+cv8HKFRS/T6+v8q5p8DbV+duaIaFbSUD0nsxklk4tzjojgq1sFi7TdvS6mkBnS25wdLYxA2H+9As9r/7Pv0/3Hqe19XL0JKrKxgfuTO4/En3mVSXgo6/2UmjuDisDR7NtR60Kdf/5fR133wJB27l4BczqCIiGAewgEnsDkF5XlT48kDx4DJJnWvzVasJ6IzTDF+Qs5YN/+czRIVZAonN9TrCrjc71zc2eMtvCjiKUc3i6jEhV6MDhvOdFxaFEguvuf2t+bKo4PlXpnzDvCDGH4xBR2PjgPe1vv9EpmbTsFO7+i/ujT+3OnRjLnYR2plM0nJKpN9asf+DOxusutbI51jyp+CHBgQm1phsuww6ck9SqQ3pDrVoVkr06zTRXUBBVcXFyZrb7W74o1scgmCghX83F58V3H6pUC0VFKUXjE6NR6tap+ZSQnSs2XrGj+3/dF3v5ADbh5FNhYooeRYIah6xpalW46cbLmm++Irx53blSjyCskoAgGpy/XqKoqBNPvGwm0my+iRDibW3QasJLjv7T6ZZEykhA6aK8RQiJbNuoVYfnDfvNPTX6PjwwHrQxJOmNtUrIv7gdAT0pu/6N2zc9eM/kk6+k+0/AA2PHOQQBO3AGb9OfvXP9+++EZG226e1rbey45xaI5PJFO1cwEhlJ14JdbWpVCNSzqHNJ+2uy11N/1U4RIVn3QDmKSvk0VRYwXVZuaF7Hiq4cUmQa2GFRUqou3BTatDa2+xB7NQD9X6EMUW5oSHDm1dNQ3fW+O7Bhhs/r2v6Fjxan4oWJ6eLEjJlII1WJnL8x0Nnia21gnprVW106L8bqWCBWH6h0reGdZVGYlKDvPoYASFNrL71ACfgrByvnJCGKuARn4Nl0C7Ft2e+LbO2a09NCrFS2Eh/o9dWBtWvUgI++CGYxhJCW26+pufi85IGj8T2HqYxiSFWCXa0tt1/TcPXFTD3ly6blRxEhrTqs1UTKAwUwZWyvdIaEoVWHy386g/eKwhSARy2MRlOHjsEJRuYp6QCkt6meaZTYjm9NfeO1lzimlTlyAl5WIYiEnt9l5zOdYkkOBc77yweqd3RD0CkInvoavbEusqXLMcCasteMQH/btNgp23MindUTENwVUqHPVd58RDj+tR/lhsZpWx6SMjXkD3evW/EwBkK+NfXYMAgmxYkpb0t9oLN16VgxKzHLfj20aS28HkqRfS0Noc2dEj3gt+wOg5CisZa+xmWnkUibqYwoSd7mOjUcXOa1cKwAPG8enr4iARLgUz2Acpf8zJ4RTfUHvvbjVN9xxe+D+FcgVtHxtjRUXbSF9lIgq5L9voZrLxFkKVZTVZqOOaZtZfPGdMIplpCq1F99cee9t9Veug08V/mabeYIYR9SE0jf/lZW55ld2ZmyChaoXP9QYOySvXnDthP7jpQrMYQgXavesSWwjg4CL7kdiJkkKbxlnbepFsaphsZ8LY1adQhDu2fxTxOMA11tnffeJnk0mBGrCQc3ddJbXynggIPoULRWZL2plkbxYOTKx3GWterz/vFMrf4ZPyOI4YpGaNPa1tuvy49FjRlI3cPdnd0fv9/X1jRnngnxNNauufmK2kvOM9M5p2iY8VTi4FFsWJFtGxuvvQT8O31NW/mrKxc6q+Yzfeffa2cVBESBbgHEAeUcgdUqWBEl0NnSfMsVnuoInPNdRkEEqXJgXSs2IUbRwRrXQrRI/08kFkCreXpDrec66HKw906CAE99ELPc8SIE2+wHT29UVhNRkTruuaXtjhutXN5MZkUJqZEgjD4uOgmE4XyFEg6wIJsQ0nDtJfS1kBo2bXi12UqO6YzVfHasjoBY6eXi89J9g8neY3A4kLbclYBPrQrVX3VR7SXnLf8aCurUlWAgtKGDPdvQpg4lGFhpVoG1r0Xq4KlHs+d24amhucuZWpRVhQh2EYYOFL9PDQVoDdahgyVLzK1DBFaXooB7gldjGXQDnMuw5jWxOgKieXz1ju5idEYQhEI0ZqezstcT6u4KdrU2XnMxtLJXOlIIIbYC554cLCrw5hs43Xxqo1Kp5L8uFPGaKb/GynGom2YeeDm7QUU/9+nUJK+ebzpDVkdANKdVgr7mGy/3VIUmn4Zqiuz3+juam2+5Mrgejvqe6mHTxGHBSv1X4LUaxFX2TWfIuXvN73Kw+mxhPFqMxh14i2V9YF2L6+o553XE6gqoXD6ZnZyff1SZ88fB6riwCtTMEouVJVb27pw/WFZZQFw0f+z83tI/zh8HXEAcV3ABcVzBBcRxBRcQxxVcQBxXcAFxXMEFxHEFFxDHFVxAHFdwAXFcwQXEcQUXEMcVXEAcV3ABcVzBBcRxBRcQxxVcQBxXcAFxXMEFxHEFFxDHFVxAHFdwAXFcwQXEcQUXEMcVXEAcV3ABcVzBBcRxBRcQxxVcQBxXcAFxXMEFxHEFFxDHFVxAHFdwAXFcwQXEcQUXEMcVXEAcV3ABcVzBBcRxBRcQxxVcQBxXcAFxXMEFxHEFFxDHFVxAHFdwAXFcwQXEcQUXEMcVXEAcV3ABcVzBBcRxBRcQxxVcQBxXcAFxXMEFxHEFFxDHFVxAHFdwAXFcwQXEcQUXEMcVXEAcV3ABcVzBBcRxBRcQxxVcQBxXcAFxXMEFxHEFFxDHFf8fQoFsrUc4sLoAAAAASUVORK5CYII=";
+
+  // ---- partilhar resultado como imagem (formato Story) ----
+  const shareImageBtnEl = document.getElementById('shareImageBtn');
+
+  function roundRectPath(ctx2, x, y, w, h, r){
+    ctx2.beginPath();
+    ctx2.moveTo(x + r, y);
+    ctx2.arcTo(x + w, y, x + w, y + h, r);
+    ctx2.arcTo(x + w, y + h, x, y + h, r);
+    ctx2.arcTo(x, y + h, x, y, r);
+    ctx2.arcTo(x, y, x + w, y, r);
+    ctx2.closePath();
+  }
+
+  shareImageBtnEl.addEventListener('click', async () => {
+    const d = getResumoData();
+    const originalLabel = shareImageBtnEl.textContent;
+    shareImageBtnEl.textContent = 'A gerar imagem…';
+    shareImageBtnEl.disabled = true;
+
+    try { await document.fonts.ready; } catch(e){}
+
+    const W = 1080, H = 1920;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const c = canvas.getContext('2d');
+
+    // fundo
+    const grad = c.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#2E2824');
+    grad.addColorStop(1, '#1E1A17');
+    c.fillStyle = grad;
+    c.fillRect(0, 0, W, H);
+
+    // logótipo + eyebrow
+    const logoImg = new Image();
+    await new Promise(resolve => { logoImg.onload = resolve; logoImg.onerror = resolve; logoImg.src = 'data:image/png;base64,' + LOGO_B64; });
+    c.drawImage(logoImg, W/2 - 45, 90, 90, 90);
+
+    c.textAlign = 'center';
+    c.fillStyle = '#FBF7F1';
+    c.font = '600 30px "Schibsted Grotesk", sans-serif';
+    c.fillText('MARIA BEXIGA', W/2, 235);
+
+    // cartão central
+    const cardX = 70, cardY = 300, cardW = W - 140, cardH = 1160;
+    c.fillStyle = '#FBF7F1';
+    roundRectPath(c, cardX, cardY, cardW, cardH, 40);
+    c.fill();
+
+    let y = cardY + 90;
+    c.fillStyle = '#8C7F73';
+    c.font = '700 26px "Schibsted Grotesk", sans-serif';
+    c.fillText('O MEU FUNDO DE EMERGÊNCIA', W/2, y);
+
+    y += 90;
+    c.fillStyle = '#1E1A17';
+    c.font = '800 96px "Schibsted Grotesk", sans-serif';
+    c.fillText(formatEuro(d.alvo), W/2, y);
+
+    y += 50;
+    c.fillStyle = '#6B625A';
+    c.font = '400 26px "Schibsted Grotesk", sans-serif';
+    c.fillText(`${d.meses} meses de despesas essenciais`, W/2, y);
+
+    // anel de progresso
+    const ringCY = y + 220;
+    const ringR = 150;
+    const progresso = d.alvo > 0 ? Math.min(d.poupado / d.alvo, 1) : 0;
+    c.lineWidth = 26;
+    c.strokeStyle = 'rgba(163,23,47,0.15)';
+    c.beginPath();
+    c.arc(W/2, ringCY, ringR, 0, Math.PI * 2);
+    c.stroke();
+
+    c.strokeStyle = progresso >= 1 ? '#4a7c59' : '#A3172F';
+    c.lineCap = 'round';
+    c.beginPath();
+    c.arc(W/2, ringCY, ringR, -Math.PI/2, -Math.PI/2 + Math.PI * 2 * progresso);
+    c.stroke();
+
+    c.fillStyle = progresso >= 1 ? '#4a7c59' : '#1E1A17';
+    c.font = '800 64px "Schibsted Grotesk", sans-serif';
+    c.fillText(Math.round(progresso * 100) + '%', W/2, ringCY + 20);
+    c.fillStyle = '#6B625A';
+    c.font = '600 22px "Schibsted Grotesk", sans-serif';
+    c.fillText('COMPLETO', W/2, ringCY + 55);
+
+    // breakdown
+    const breakdownY = ringCY + ringR + 110;
+    const cols = [W/2 - 250, W/2, W/2 + 250];
+    const labels = ['JÁ GUARDADO', 'FALTA POUPAR', 'TEMPO'];
+    const values = [formatEuro(d.poupado), formatEuro(d.falta), d.tempo.replace('🎉','').trim()];
+    cols.forEach((x, i) => {
+      c.fillStyle = '#6B625A';
+      c.font = '700 20px "Schibsted Grotesk", sans-serif';
+      c.fillText(labels[i], x, breakdownY);
+      c.fillStyle = '#1E1A17';
+      c.font = '700 34px "Schibsted Grotesk", sans-serif';
+      c.fillText(values[i], x, breakdownY + 44);
+    });
+
+    // rodapé
+    c.fillStyle = '#FBF7F1';
+    c.font = '600 30px "Schibsted Grotesk", sans-serif';
+    c.fillText('newsletter sem fórmula', W/2, H - 140);
+    c.font = '400 24px "Schibsted Grotesk", sans-serif';
+    c.fillStyle = 'rgba(251,247,241,0.8)';
+    c.fillText('Cria a tua em mariabexiga.github.io/excorporategirlie/calculadora.html', W/2, H - 95);
+
+    canvas.toBlob(async (blob) => {
+      shareImageBtnEl.textContent = originalLabel;
+      shareImageBtnEl.disabled = false;
+      if (!blob) return;
+
+      const file = new File([blob], 'fundo-de-emergencia.png', { type: 'image/png' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })){
+        try {
+          await navigator.share({
+            files: [file],
+            title: 'O meu fundo de emergência',
+            text: 'Calculado em mariabexiga.github.io/excorporategirlie/calculadora.html'
+          });
+          return;
+        } catch(e){ /* utilizador cancelou ou não suportado — cai para download */ }
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'fundo-de-emergencia-maria-bexiga.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }, 'image/png');
+  });
+
+  // ---- download PDF ----
+  const downloadPdfBtnEl = document.getElementById('downloadPdfBtn');
+  downloadPdfBtnEl.addEventListener('click', () => {
+    const d = getResumoData();
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+    const pageW = doc.internal.pageSize.getWidth();
+    const pageH = doc.internal.pageSize.getHeight();
+    const terracotta = [163, 23, 47];
+    const terracottaDeep = [30, 26, 23];
+    const gold = [140, 127, 115];
+    const ink = [30, 26, 23];
+    const inkSoft = [107, 98, 90];
+    const paper = [239, 232, 221];
+    const good = [74, 124, 89];
+    const marginX = 44;
+
+    // ---- cabeçalho ----
+    doc.setFillColor(...ink);
+    doc.rect(0, 0, pageW, 118, 'F');
+    doc.addImage(LOGO_B64, 'PNG', marginX, 24, 46, 46);
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(21);
+    doc.text('Calculadora de Fundo de Emergência', marginX + 60, 44);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    doc.text('Maria Bexiga  ·  newsletter sem fórmula', marginX + 60, 62);
+    doc.setFontSize(9.5);
+    doc.setTextColor(239, 232, 221);
+    doc.text('Relatório gerado em ' + new Date().toLocaleDateString('pt-PT'), marginX + 60, 78);
+
+    let y = 148;
+
+    // ---- resumo em destaque ----
+    doc.setFillColor(...paper);
+    doc.roundedRect(marginX, y, pageW - marginX * 2, 118, 10, 10, 'F');
+    doc.setFillColor(...(d.falta === 0 ? good : terracotta));
+    doc.roundedRect(marginX, y, 7, 118, 3, 3, 'F');
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10.5);
+    doc.setTextColor(...inkSoft);
+    doc.text(`O TEU FUNDO DE EMERGÊNCIA (${d.meses} MESES DE PROTEÇÃO)`, marginX + 26, y + 26);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(30);
+    doc.setTextColor(...terracottaDeep);
+    doc.text(formatEuro(d.alvo), marginX + 26, y + 58);
+
+    const colX = [marginX + 26, marginX + 200, marginX + 360];
+    const colLabel = ['JÁ GUARDADO', 'FALTA POUPAR', 'TEMPO ESTIMADO'];
+    const colValue = [formatEuro(d.poupado), formatEuro(d.falta), d.tempo.replace('🎉','').trim()];
+    colX.forEach((x, i) => {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(...inkSoft);
+      doc.text(colLabel[i], x, y + 82);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(14);
+      doc.setTextColor(...ink);
+      doc.text(colValue[i], x, y + 102);
+    });
+
+    y += 148;
+
+    // ---- tabela de despesas ----
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12.5);
+    doc.setTextColor(...ink);
+    doc.text('As tuas despesas essenciais, por categoria', marginX, y);
+    y += 10;
+
+    const tableTop = y + 12;
+    const rowH = 24;
+    doc.setFillColor(...ink);
+    doc.rect(marginX, tableTop, pageW - marginX * 2, rowH, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.text('CATEGORIA', marginX + 14, tableTop + 16);
+    doc.text('VALOR MENSAL', pageW - marginX - 14, tableTop + 16, { align: 'right' });
+
+    let rowY = tableTop + rowH;
+    d.categorias.forEach((cat, i) => {
+      if (i % 2 === 0){
+        doc.setFillColor(250, 243, 236);
+        doc.rect(marginX, rowY, pageW - marginX * 2, rowH, 'F');
+      }
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10.5);
+      doc.setTextColor(...inkSoft);
+      doc.text(cat.label, marginX + 14, rowY + 16);
+      doc.setTextColor(...ink);
+      doc.setFont('helvetica', 'bold');
+      doc.text(formatEuro(cat.valor), pageW - marginX - 14, rowY + 16, { align: 'right' });
+      rowY += rowH;
+    });
+
+    // total
+    doc.setFillColor(...paper);
+    doc.rect(marginX, rowY, pageW - marginX * 2, rowH, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(...ink);
+    doc.text('TOTAL MENSAL ESSENCIAL', marginX + 14, rowY + 16);
+    doc.setTextColor(...terracottaDeep);
+    doc.text(formatEuro(d.despesas), pageW - marginX - 14, rowY + 16, { align: 'right' });
+    rowY += rowH;
+
+    doc.setDrawColor(...paper);
+    doc.rect(marginX, tableTop, pageW - marginX * 2, rowY - tableTop);
+
+    y = rowY + 30;
+
+    // ---- margem de inflação ----
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11.5);
+    doc.setTextColor(...ink);
+    doc.text('Margem de inflação', marginX, y);
+    y += 16;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(...inkSoft);
+    const inflacaoTexto = d.inflacaoAtiva
+      ? `Ativa (+10%): os preços sobem todos os anos, por isso somámos ${formatEuro(d.bufferInflacao)} de margem extra ao valor base de ${formatEuro(d.alvoBase)} — assim o teu dinheiro não vale menos daqui a uns anos.`
+      : 'Desativada — o valor acima é só o preço de hoje, sem margem para a subida de preços com o tempo.';
+    const inflacaoLines = doc.splitTextToSize(inflacaoTexto, pageW - marginX * 2);
+    doc.text(inflacaoLines, marginX, y);
+    y += inflacaoLines.length * 13 + 22;
+
+    // ---- próximos passos ----
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12.5);
+    doc.setTextColor(...ink);
+    doc.text('E agora, na prática?', marginX, y);
+    y += 18;
+
+    const passos = [
+      'Abre uma conta poupança separada da tua conta do dia a dia.',
+      'Programa uma transferência automática todos os meses, mesmo que seja pouco.',
+      'Só mexes neste dinheiro por uma emergência real — nada de férias ou "oportunidades".'
+    ];
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    passos.forEach((p, i) => {
+      doc.setTextColor(...terracotta);
+      doc.setFont('helvetica', 'bold');
+      doc.text(String(i + 1) + '.', marginX, y);
+      doc.setTextColor(...inkSoft);
+      doc.setFont('helvetica', 'normal');
+      const lines = doc.splitTextToSize(p, pageW - marginX * 2 - 18);
+      doc.text(lines, marginX + 16, y);
+      y += lines.length * 13 + 8;
+    });
+
+    // ---- rodapé ----
+    doc.setFillColor(...ink);
+    doc.rect(0, pageH - 46, pageW, 46, 'F');
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(255, 255, 255);
+    doc.textWithLink('mariabexiga.github.io/excorporategirlie/calculadora.html', marginX, pageH - 26, { url: 'https://mariabexiga.github.io/excorporategirlie/calculadora.html' });
+
+    // redes sociais clicáveis
+    const socialLinks = [
+      { label: 'Instagram', url: 'https://www.instagram.com/maria.ana.bexiga/' },
+      { label: 'TikTok', url: 'https://www.tiktok.com/@maria.ana.bexiga' },
+      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/mariabexiga/' },
+      { label: 'YouTube', url: 'https://www.youtube.com/@mariabexiga' }
+    ];
+    let socialX = marginX;
+    const socialY = pageH - 12;
+    socialLinks.forEach((s, i) => {
+      doc.setTextColor(255, 255, 255);
+      doc.textWithLink(s.label, socialX, socialY, { url: s.url });
+      socialX += doc.getTextWidth(s.label);
+      if (i < socialLinks.length - 1){
+        doc.setTextColor(255, 220, 210);
+        doc.text('  ·  ', socialX, socialY);
+        socialX += doc.getTextWidth('  ·  ');
+      }
+    });
+
+    doc.setTextColor(...gold);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Ferramenta exclusiva para subscritores', pageW - marginX, pageH - 19, { align: 'right' });
+
+    doc.save('fundo-de-emergencia-maria-bexiga.pdf');
+  });
+
+  // ---- certificado ----
+  certificadoBtnEl.addEventListener('click', () => {
+    const d = getResumoData();
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'pt', format: 'a4', orientation: 'landscape' });
+    const pageW = doc.internal.pageSize.getWidth();
+    const pageH = doc.internal.pageSize.getHeight();
+    const terracotta = [163, 23, 47];
+    const terracottaDeep = [30, 26, 23];
+    const gold = [140, 127, 115];
+    const ink = [30, 26, 23];
+    const inkSoft = [107, 98, 90];
+
+    // fundo
+    doc.setFillColor(251, 247, 241);
+    doc.rect(0, 0, pageW, pageH, 'F');
+
+    // moldura
+    doc.setDrawColor(...gold);
+    doc.setLineWidth(2.5);
+    doc.rect(30, 30, pageW - 60, pageH - 60);
+    doc.setLineWidth(0.75);
+    doc.rect(38, 38, pageW - 76, pageH - 76);
+
+    doc.addImage(LOGO_B64, 'PNG', pageW/2 - 32, 58, 64, 64);
+
+    doc.setTextColor(...gold);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text('CERTIFICADO', pageW/2, 148, { align: 'center' });
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(30);
+    doc.setTextColor(...ink);
+    doc.text('Fundo de Emergência Completo', pageW/2, 182, { align: 'center' });
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(14);
+    doc.setTextColor(...inkSoft);
+    doc.text('Isto certifica que és, oficialmente, inabalável.', pageW/2, 212, { align: 'center' });
+
+    doc.setFillColor(243, 233, 220);
+    doc.roundedRect(pageW/2 - 160, 240, 320, 90, 10, 10, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(34);
+    doc.setTextColor(...terracottaDeep);
+    doc.text(formatEuro(d.alvo), pageW/2, 290, { align: 'center' });
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10.5);
+    doc.setTextColor(...inkSoft);
+    doc.text(`guardados — ${d.meses} meses de despesas essenciais cobertos`, pageW/2, 312, { align: 'center' });
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(...inkSoft);
+    doc.text('Emitido em ' + new Date().toLocaleDateString('pt-PT'), pageW/2, 356, { align: 'center' });
+
+    doc.setDrawColor(...terracotta);
+    doc.setLineWidth(1);
+    doc.line(pageW/2 - 90, 380, pageW/2 + 90, 380);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(12);
+    doc.setTextColor(...ink);
+    doc.text('Maria Bexiga · newsletter sem fórmula', pageW/2, 398, { align: 'center' });
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(...inkSoft);
+    doc.text('mariabexiga.github.io/excorporategirlie/calculadora.html', pageW/2, 414, { align: 'center' });
+
+    doc.save('certificado-fundo-emergencia.pdf');
+  });
+
+  // ---- download Excel (.xlsx real) ----
+  const downloadCsvBtnEl = document.getElementById('downloadCsvBtn');
+  downloadCsvBtnEl.addEventListener('click', () => {
+    const d = getResumoData();
+    const euroFmt = '#,##0.00" €"';
+
+    const rows = [
+      ['Calculadora de Fundo de Emergência — Maria Bexiga'],
+      ['Maria Bexiga · Gerado em ' + new Date().toLocaleDateString('pt-PT')],
+      [],
+      ['DESPESAS ESSENCIAIS, POR CATEGORIA'],
+      ['Categoria', 'Valor mensal'],
+      ...d.categorias.map(cat => [cat.label, cat.valor]),
+      ['Total mensal essencial', d.despesas],
+      [],
+      ['O TEU FUNDO DE EMERGÊNCIA'],
+      ['Meses de proteção escolhidos', d.meses],
+      ['Valor base (despesas × meses)', d.alvoBase],
+      ['Margem de inflação (+10%)', d.inflacaoAtiva ? d.bufferInflacao : 0],
+      ['Fundo de emergência objetivo', d.alvo],
+      ['Já guardado', d.poupado],
+      ['Falta poupar', d.falta],
+      ['Poupança possível por mês', d.mensal],
+      ['Tempo estimado até ao objetivo', d.tempo.replace('🎉', '').trim()]
+    ];
+
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [{ wch: 34 }, { wch: 18 }];
+    ws['!merges'] = [
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 1 } },
+      { s: { r: 1, c: 0 }, e: { r: 1, c: 1 } },
+      { s: { r: 3, c: 0 }, e: { r: 3, c: 1 } },
+      { s: { r: 4 + d.categorias.length + 3, c: 0 }, e: { r: 4 + d.categorias.length + 3, c: 1 } }
+    ];
+
+    // formatar células de valor monetário
+    const currencyRows = [];
+    for (let i = 0; i < d.categorias.length; i++) currencyRows.push(5 + i);
+    currencyRows.push(5 + d.categorias.length); // total
+    const secondBlockStart = 5 + d.categorias.length + 3; // após cabeçalho "O TEU FUNDO..."
+    [secondBlockStart + 1, secondBlockStart + 2, secondBlockStart + 3, secondBlockStart + 4, secondBlockStart + 5, secondBlockStart + 6].forEach(r => currencyRows.push(r));
+
+    currencyRows.forEach(r => {
+      const cellRef = XLSX.utils.encode_cell({ r, c: 1 });
+      if (ws[cellRef] && typeof ws[cellRef].v === 'number'){
+        ws[cellRef].z = euroFmt;
+      }
+    });
+
+    const wsNotas = XLSX.utils.aoa_to_sheet([
+      ['Próximos passos'],
+      ['1. Abre uma conta poupança separada da tua conta do dia a dia.'],
+      ['2. Programa uma transferência automática todos os meses, mesmo que seja pouco.'],
+      ['3. Só mexes neste dinheiro por uma emergência real — nada de férias ou "oportunidades".'],
+      [],
+      ['Sobre a margem de inflação'],
+      ['Os preços sobem todos os anos — 1000€ hoje não compram o mesmo daqui a uns anos.'],
+      ['Por isso, esta calculadora soma 10% de margem extra por defeito (podes desligar na ferramenta).'],
+      [],
+      ['Segue-me'],
+      ['Instagram'],
+      ['TikTok'],
+      ['LinkedIn'],
+      ['YouTube'],
+      [],
+      ['mariabexiga.github.io/excorporategirlie/calculadora.html — ferramenta exclusiva para subscritores.']
+    ]);
+    wsNotas['!cols'] = [{ wch: 90 }];
+
+    // hiperligações reais nas células de redes sociais e no site
+    const socialLinksXlsx = [
+      { row: 10, url: 'https://www.instagram.com/maria.ana.bexiga/' },
+      { row: 11, url: 'https://www.tiktok.com/@maria.ana.bexiga' },
+      { row: 12, url: 'https://www.linkedin.com/in/mariabexiga/' },
+      { row: 13, url: 'https://www.youtube.com/@mariabexiga' }
+    ];
+    socialLinksXlsx.forEach(({ row, url }) => {
+      const ref = XLSX.utils.encode_cell({ r: row, c: 0 });
+      if (wsNotas[ref]) wsNotas[ref].l = { Target: url };
+    });
+    const siteRef = XLSX.utils.encode_cell({ r: 15, c: 0 });
+    if (wsNotas[siteRef]) wsNotas[siteRef].l = { Target: 'https://mariabexiga.github.io/excorporategirlie/calculadora.html' };
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Fundo de Emergência');
+    XLSX.utils.book_append_sheet(wb, wsNotas, 'Notas');
+
+    XLSX.writeFile(wb, 'fundo-de-emergencia-maria-bexiga.xlsx');
+  });
+
+  // ---- lembrete de revisão (.ics) ----
+  const reminderBtnEl = document.getElementById('reminderBtn');
+  reminderBtnEl.addEventListener('click', () => {
+    const data = new Date();
+    data.setMonth(data.getMonth() + 6);
+    const y = data.getFullYear();
+    const m = String(data.getMonth() + 1).padStart(2, '0');
+    const dia = String(data.getDate()).padStart(2, '0');
+    const dataStr = `${y}${m}${dia}`;
+
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Maria Bexiga//Calculadora Fundo de Emergencia//PT',
+      'BEGIN:VEVENT',
+      'UID:' + Date.now() + '@mariabexiga.github.io',
+      'DTSTAMP:' + dataStr + 'T090000Z',
+      'DTSTART;VALUE=DATE:' + dataStr,
+      'SUMMARY:Rever o meu fundo de emergência',
+      'DESCRIPTION:As despesas mudam — vale a pena voltar à calculadora e atualizar os números. mariabexiga.github.io/excorporategirlie/calculadora.html',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n');
+
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'rever-fundo-emergencia.ics';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  // ---- módulo opcional: posso dar o salto? ----
+  const leapTriggerEl = document.getElementById('leapTrigger');
+  const leapChevronEl = document.getElementById('leapChevron');
+  const leapContentEl = document.getElementById('leapContent');
+  const leapNegocioEl = document.getElementById('leapNegocio');
+  const leapExtraEl = document.getElementById('leapExtra');
+  const leapResultEl = document.getElementById('leapResult');
+  const leapPistaEl = document.getElementById('leapPista');
+  const leapPistaSubEl = document.getElementById('leapPistaSub');
+
+  leapTriggerEl.addEventListener('click', () => {
+    const aberto = leapContentEl.style.display !== 'none';
+    leapContentEl.style.display = aberto ? 'none' : 'block';
+    leapChevronEl.classList.toggle('open', !aberto);
+    leapChevronEl.textContent = aberto ? '＋' : '×';
+  });
+
+  function calcularPista(){
+    const despesas = getDespesasTotal();
+    const poupado = parseNum(poupadoEl);
+    const negocio = parseNum(leapNegocioEl);
+    const extra = parseNum(leapExtraEl);
+
+    if (despesas <= 0){
+      leapResultEl.style.display = 'none';
+      return;
+    }
+
+    // nota: pedir demissão por iniciativa própria normalmente não dá direito a
+    // subsídio de desemprego em Portugal, por isso este cálculo não o inclui.
+    let saldo = poupado + extra;
+    let mes = 0;
+    const LIMITE = 60;
+    while (saldo > 0 && mes < LIMITE){
+      const entradas = negocio;
+      saldo += entradas - despesas;
+      mes++;
+      if (negocio >= despesas){
+        // o negócio já cobre as despesas — pista efetivamente ilimitada
+        leapResultEl.style.display = 'block';
+        leapPistaEl.textContent = 'Pista ilimitada 🎉';
+        leapPistaSubEl.textContent = 'O que esperas ganhar com o negócio já cobre as tuas despesas essenciais.';
+        return;
+      }
+    }
+
+    leapResultEl.style.display = 'block';
+    if (mes >= LIMITE){
+      leapPistaEl.textContent = 'Mais de 5 anos';
+      leapPistaSubEl.textContent = 'Com estes números, o teu dinheiro dura muito tempo — mas revê os valores com atenção, parece otimista.';
+    } else {
+      leapPistaEl.textContent = `≈ ${mes} ${mes === 1 ? 'mês' : 'meses'}`;
+      let sub = `É o tempo estimado até ficares sem dinheiro, contando com ${formatEuro(poupado)} guardados`;
+      if (extra > 0) sub += ` + ${formatEuro(extra)} de indemnização/extra`;
+      if (negocio > 0) sub += `, ${formatEuro(negocio)}/mês esperados do negócio`;
+      sub += '. Não conta com subsídio de desemprego, porque quem pede demissão por iniciativa própria normalmente não tem direito.';
+      leapPistaSubEl.textContent = sub;
+    }
+  }
+
+  [leapNegocioEl, leapExtraEl].forEach(el => el.addEventListener('input', calcularPista));
+
+  // ---- restaurar dados guardados ----
+  try {
+    const saved = JSON.parse(localStorage.getItem(INPUTS_KEY) || 'null');
+    if (saved){
+      if (saved.despesasPorCategoria){
+        expenseIds.forEach((id, i) => {
+          const el = document.getElementById(id);
+          const val = saved.despesasPorCategoria[i];
+          if (val) el.value = val;
+        });
+      }
+      if (saved.poupado) poupadoEl.value = saved.poupado;
+      if (saved.mensal) mensalEl.value = saved.mensal;
+      if (saved.meses){
+        meses = saved.meses;
+        monthBtns.forEach(b => b.classList.toggle('active', parseInt(b.dataset.months,10) === meses));
+        scenarioCards.forEach(c => c.classList.toggle('active', parseInt(c.dataset.scenario,10) === meses));
+      }
+    }
+  } catch(e){}
+
+  atualizarMesesHint();
+  calcular();
+</script>
+
+</body>
+</html>
